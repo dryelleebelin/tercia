@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 7 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 8, reserva no servidor. A prova no banco precisa do Docker aberto.
+**Situação atual:** etapas 1 a 7 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 8, reserva no servidor. As regras estão testadas. Esquema, migrações, transações, limite e rotas estão escritos na branch, sem commit, e ainda não rodaram contra um banco: falta abrir o Docker, subir o PostgreSQL e rodar `npm run test:db`.
 
 ## Portão de toda etapa
 
@@ -96,6 +96,8 @@ Uma etapa só termina com tudo isto:
 - [ ] `test: prova que só uma pessoa leva o número`
 - [ ] `feat: confirma, troca e cancela reserva`
 - [ ] `feat: limita tentativas por endereço`
+- O adaptador da Vercel não serve o site fora dela. Nesta máquina e no CI quem serve é o do Node, que precisa de `localhost` em `security.allowedDomains` para a conferência da origem funcionar.
+- O `esbuild` antigo do `drizzle-kit` é trocado pelo atual em `overrides`: tinha falha conhecida, e o caminho aninhado passava do limite do Windows nesta pasta.
 
 ### 9. Reserva na página
 
