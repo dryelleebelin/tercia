@@ -117,6 +117,57 @@ test.describe("troca", () => {
   });
 });
 
+test.describe("grade atrasada", () => {
+  test.use({ slot: 9 });
+
+  test("a grade pedida no meio de uma ação não desfaz o resultado dela", async ({
+    page,
+    pieces,
+  }) => {
+    const [number] = pieces.numbers;
+    await open(page, pieces);
+
+    const held = Promise.withResolvers<undefined>();
+    const late = Promise.withResolvers<undefined>();
+    await page.route("**/api/reservations", async (route) => {
+      await held.promise;
+      await route.continue();
+    });
+    // A resposta sai do servidor antes da reserva, e só chega à página depois dela.
+    const asked = Promise.withResolvers<undefined>();
+    await page.route(
+      "**/api/pieces?*",
+      async (route) => {
+        const response = await route.fetch();
+        asked.resolve(undefined);
+        await late.promise;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+
+    await cell(page, number).click();
+    await page.evaluate(() => {
+      for (const value of [true, false]) {
+        Object.defineProperty(document, "hidden", { value, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }
+    });
+    await asked.promise;
+    held.resolve(undefined);
+    await expect(cell(page, number)).toHaveAttribute("data-state", "mine");
+
+    const arrived = page.waitForResponse("**/api/pieces?*");
+    late.resolve(undefined);
+    await (await arrived).finished();
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    await expect(cell(page, number)).toHaveAttribute("data-state", "mine");
+    await expect(page.getByText("O prazo acabou")).toHaveCount(0);
+  });
+});
+
 test.describe("teclado", () => {
   test.use({ slot: 3 });
 
