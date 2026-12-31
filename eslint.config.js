@@ -65,5 +65,11 @@ export default defineConfig(
     },
   },
   { files: ["scripts/**/*.ts"], rules: { "no-console": "off" } },
+  {
+    // No servidor, o registro de erro é a saída padrão de erros.
+    files: ["src/server/**/*.ts"],
+    languageOptions: { globals: globals.node },
+    rules: { "no-console": ["error", { allow: ["error"] }] },
+  },
   domainBoundary,
 );

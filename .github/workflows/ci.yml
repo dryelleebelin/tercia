@@ -42,6 +42,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
+      - run: npm run test:db
       - run: npm run build
 
   navegadores:

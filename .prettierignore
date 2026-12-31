@@ -8,3 +8,4 @@ package-lock.json
 referencia/
 docs/
 *.md
+src/server/db/migrations/meta/

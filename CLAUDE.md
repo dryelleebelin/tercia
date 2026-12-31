@@ -13,8 +13,10 @@ Página de lançamento de um relógio mecânico fictício, com mecanismo calcula
 - `npm run test:e2e`: Playwright nos três navegadores, sobre o último `build`. Para um só: `npm run test:e2e -- --project=chromium`
 - `npm run images`: gera de novo as imagens prontas, depois de mudar a cena, as poses ou as cores
 - `docker compose up -d --wait`: PostgreSQL local na porta 5433 (ainda não rodado aqui, o Docker estava fechado)
+- `npm run test:db`: testes da reserva em um PostgreSQL de verdade, em um banco descartável
+- `npm run db:generate` e `npm run db:migrate`: cria e aplica migrações
 
-O portão roda, nesta ordem: `format:check`, `lint`, `typecheck`, `test:coverage`, `build` e `test:e2e`.
+O portão roda, nesta ordem: `format:check`, `lint`, `typecheck`, `test:coverage`, `test:db`, `build` e `test:e2e`.
 
 ## Condução
 
