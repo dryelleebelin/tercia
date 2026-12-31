@@ -1,6 +1,7 @@
 ---
 import { LABELS } from "@/scene/labels";
 import { MOMENTS } from "@/scene/moments";
+import DialPicker from "./DialPicker.astro";
 
 const SPEEDS = [1, 10, 60];
 ---
@@ -23,7 +24,7 @@ const SPEEDS = [1, 10, 60];
       <a class="brand" href="#abertura">
         Tércia
       </a>
-      <nav aria-label="Momentos">
+      <nav aria-label="Momentos" data-needs-js>
         <ul>
           {MOMENTS.map(({ id, label }) => (
             <li>
@@ -34,7 +35,7 @@ const SPEEDS = [1, 10, 60];
           ))}
         </ul>
       </nav>
-      <button class="pause" type="button" data-pause>
+      <button class="pause" type="button" data-pause data-needs-js>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path class="bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"></path>
           <path class="play" d="M4 2l9.5 6L4 14z"></path>
@@ -64,7 +65,7 @@ const SPEEDS = [1, 10, 60];
       <p class="sr-only">
         Da frente para trás: {LABELS.map(({ text }) => text.toLowerCase()).join(", ")}.
       </p>
-      <div class="time">
+      <div class="time" data-needs-js>
         <div class="speeds" role="radiogroup" aria-labelledby="speed-label" data-speeds>
           <span id="speed-label">Velocidade do tempo</span>
           {SPEEDS.map((speed) => (
@@ -92,7 +93,10 @@ const SPEEDS = [1, 10, 60];
     </div>
 
     <div class="moment colors" data-moment="cores">
-      <h2>Escolha o seu mostrador</h2>
+      <div>
+        <h2>Escolha o seu mostrador</h2>
+        <DialPicker />
+      </div>
       <p class="price">R$&nbsp;9.800</p>
     </div>
 
@@ -382,6 +386,19 @@ const SPEEDS = [1, 10, 60];
     left: auto;
   }
 
+  :global(.js) .moment.colors {
+    right: clamp(18px, 3.2vw, 40px);
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 30px;
+    max-width: none;
+  }
+
+  .colors h2 {
+    max-width: 8em;
+  }
+
   :global(.js) .moment[data-current] {
     pointer-events: auto;
   }
@@ -448,6 +465,10 @@ const SPEEDS = [1, 10, 60];
     :global(.js) .moment.dial {
       top: 76px;
     }
+
+    .colors > div {
+      max-width: 38vw;
+    }
   }
 
   @media (width < 820px) and (height >= 600px), (orientation: portrait) {
@@ -494,6 +515,18 @@ const SPEEDS = [1, 10, 60];
       bottom: 62px;
       left: 18px;
       max-width: 560px;
+    }
+
+    :global(.js) .moment.colors {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .price {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
     }
 
     :global(.js) .moment.opening {

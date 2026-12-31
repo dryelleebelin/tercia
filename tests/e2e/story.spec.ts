@@ -76,7 +76,10 @@ test("texto e etiqueta nunca cobrem peça, nos sete tamanhos e com zoom", async 
     for (const moment of MOMENTS) {
       const where = `${moment} em ${width} × ${height}`;
       await goTo(page, moment);
-      const texts = await boxes(page, `[data-moment="${moment}"] :is(h1, h2, p:not(.sr-only))`);
+      const texts = await boxes(
+        page,
+        `[data-moment="${moment}"] :is(h1, h2, p:not(.sr-only), label)`,
+      );
       const expected = { camadas: 7, balanco: 6 }[moment as string] ?? 0;
       await expect(page.locator("[data-label][data-shown]"), where).toHaveCount(expected);
       const labels = await boxes(page, "[data-shown] span");
@@ -143,7 +146,7 @@ test("com movimento reduzido, começa pausada e troca as poses sem transição",
   await expect(page.getByRole("button", { name: "Retomar movimento" })).toBeVisible();
   await goTo(page, "camadas");
   await expect(page.getByText("Retome o movimento para acelerar o tempo.")).toBeVisible();
-  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "10×" })).toHaveCount(0);
   const steps = await page.evaluate(async () => {
     const range = document.documentElement.scrollHeight;
     const text = document.querySelector<HTMLElement>('[data-moment="camadas"]');
@@ -169,11 +172,14 @@ test("pausar para o relógio, e retomar o põe na hora", async ({ page }) => {
   // O último quadro ainda pode estar a caminho: espera a imagem assentar e só então mede.
   let still = await page.locator("canvas").screenshot();
   await expect
-    .poll(async () => {
-      const before = still;
-      still = await page.locator("canvas").screenshot();
-      return still.equals(before);
-    })
+    .poll(
+      async () => {
+        const before = still;
+        still = await page.locator("canvas").screenshot();
+        return still.equals(before);
+      },
+      { timeout: 30_000 },
+    )
     .toBe(true);
   await page.waitForTimeout(1200);
   expect(still.equals(await page.locator("canvas").screenshot())).toBe(true);

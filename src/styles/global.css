@@ -7,11 +7,21 @@
   font-display: swap;
 }
 
-/* A cor da página é a cor do mostrador. O texto e a pulseira usam a tinta. */
-:root {
-  --dial: #f2a08c;
-  --ink: #33101a;
-  --seconds: #a80a3a;
+/*
+ * A cor da página é a cor do mostrador. O texto e a pulseira usam a tinta. Os valores vêm de
+ * src/domain/dial e entram pelo layout. Registradas como cor, as variáveis mudam aos poucos, e tudo
+ * o que depende delas muda junto.
+ */
+@property --dial {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2a08c;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #33101a;
 }
 
 *,
@@ -23,6 +33,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  transition:
+    --dial 0.8s,
+    --ink 0.8s;
 }
 
 button,
@@ -46,6 +59,11 @@ a {
   display: none !important;
 }
 
+/* Controles que só funcionam com JavaScript. */
+html:not(.js) [data-needs-js] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -60,6 +78,7 @@ a {
   }
 }
 
+[data-motion="paused"],
 [data-motion="paused"] * {
   transition: none !important;
 }
