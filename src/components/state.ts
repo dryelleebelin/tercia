@@ -29,4 +29,7 @@ function shared<T>(initial: T): Shared<T> {
 }
 
 export const dial = shared<DialId>("salmao");
-export const paused = shared(matchMedia("(prefers-reduced-motion: reduce)").matches);
+// O painel de reserva também é montado no servidor, onde não há como perguntar.
+export const paused = shared(
+  !import.meta.env.SSR && matchMedia("(prefers-reduced-motion: reduce)").matches,
+);

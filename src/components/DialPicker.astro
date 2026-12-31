@@ -1,11 +1,18 @@
 ---
 import { DIAL_IDS, DIALS } from "@/domain/dial/dials";
+
+interface Props {
+  name?: string;
+  label?: string;
+}
+
+const { name = "dial", label = "Cor do mostrador" } = Astro.props;
 ---
 
-<div class="picker" role="radiogroup" aria-label="Cor do mostrador" data-dials data-needs-js>
+<div class="picker" role="radiogroup" aria-label={label} data-dials data-needs-js>
   {DIAL_IDS.map((id) => (
     <label>
-      <input type="radio" name="dial" value={id} checked={id === "salmao"} />
+      <input type="radio" name={name} value={id} checked={id === "salmao"} />
       <i style={`background: ${DIALS[id].background}`} />
       <span>{DIALS[id].name}</span>
     </label>
@@ -16,12 +23,14 @@ import { DIAL_IDS, DIALS } from "@/domain/dial/dials";
   import { DIALS, type DialId } from "@/domain/dial/dials";
   import { dial } from "./state";
 
-  const picker = document.querySelector<HTMLElement>("[data-dials]");
-  picker?.addEventListener("change", (event) => {
-    if (event.target instanceof HTMLInputElement) dial.set(event.target.value as DialId);
-  });
+  const pickers = document.querySelectorAll<HTMLElement>("[data-dials]");
+  for (const picker of pickers) {
+    picker.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement) dial.set(event.target.value as DialId);
+    });
+  }
   // Ao voltar para a página, o navegador pode devolver a opção marcada antes.
-  const restored = picker?.querySelector<HTMLInputElement>("input:checked");
+  const restored = pickers[0]?.querySelector<HTMLInputElement>("input:checked");
   if (restored) dial.set(restored.value as DialId);
 
   dial.subscribe((id) => {
@@ -29,6 +38,9 @@ import { DIAL_IDS, DIALS } from "@/domain/dial/dials";
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", DIALS[id].background);
+    for (const picker of pickers) {
+      for (const input of picker.querySelectorAll("input")) input.checked = input.value === id;
+    }
   });
 </script>
 

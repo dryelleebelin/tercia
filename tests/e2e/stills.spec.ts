@@ -84,7 +84,10 @@ test("sem WebGL, a história, as cores e o calibre continuam completos", async (
     expect(violations, moment).toEqual([]);
   }
 
-  await page.getByRole("radio", { name: "Anis" }).check();
+  await page
+    .getByRole("radiogroup", { name: "Cor do mostrador" })
+    .getByRole("radio", { name: "Anis" })
+    .check();
   await expectStill(page, "cores", "anis");
   await page.locator("button[data-wheel]").first().click();
   await expect(page.locator("[data-legend]")).toContainText("dentes");
