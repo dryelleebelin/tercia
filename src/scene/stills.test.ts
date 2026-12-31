@@ -5,6 +5,7 @@ import { MOMENTS } from "./moments";
 import { layoutFor, poseAt } from "./poses";
 import { projector } from "./projection";
 import {
+  STILL_IDS,
   imageSize,
   stillPath,
   stillPlacement,
@@ -83,14 +84,14 @@ describe("posição das imagens prontas", () => {
   });
 
   it("tem todos os arquivos que a página pode pedir", () => {
-    const files = MOMENTS.flatMap(({ id }) =>
+    const files = STILL_IDS.flatMap((id) =>
       DIAL_IDS.flatMap((dial) =>
         stillSources(id, dial).flatMap(({ srcset }) =>
           srcset.split(", ").map((entry) => entry.replace(/ \d+w$/, "")),
         ),
       ),
     );
-    expect(new Set(files).size).toBe(80);
+    expect(new Set(files).size).toBe(96);
     expect(files.filter((file) => !existsSync(`public${file}`))).toEqual([]);
   });
 });

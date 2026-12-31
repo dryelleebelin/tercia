@@ -1,5 +1,5 @@
 /**
- * Fotografa a cena nos cinco momentos e nas quatro cores, em pé e deitada, em duas larguras.
+ * Fotografa a cena nos cinco momentos e de costas, nas quatro cores, em pé e deitada, em duas larguras.
  *
  * Grava os arquivos em `public/relogio` e o recorte de cada um em `src/scene/stills.json`. Rode de
  * novo sempre que a cena, as poses ou as cores mudarem: `npm run images`.
@@ -39,8 +39,8 @@ if (!base) throw new Error("O palco não abriu.");
 const load = <T>(file: string) => server.ssrLoadModule(file) as Promise<T>;
 const { MOMENTS } = await load<typeof Moments>("/src/scene/moments.ts");
 const { DIAL_IDS } = await load<typeof Dials>("/src/domain/dial/dials.ts");
-const { cameraDistance, poseAt, FOV } = await load<typeof Poses>("/src/scene/poses.ts");
-const { STILL_FORMATS, STILL_TIME, STILL_WIDTHS, imageSize, stillPath } =
+const { cameraDistance, FOV } = await load<typeof Poses>("/src/scene/poses.ts");
+const { STILL_FORMATS, STILL_IDS, STILL_TIME, STILL_WIDTHS, imageSize, stillPath, stillPose } =
   await load<typeof Stills>("/src/scene/stills.ts");
 
 const browser = await chromium.launch(
@@ -66,8 +66,10 @@ for (const format of STILL_FORMATS) {
   await page.waitForFunction(() => "pose" in window);
   boxes[format] = {};
 
-  for (const { id, at } of MOMENTS) {
-    const pose = poseAt(at, format);
+  // A vista de costas fica por último: a cena não volta dela.
+  for (const id of STILL_IDS) {
+    const progress = MOMENTS.find((moment) => moment.id === id)?.at;
+    const pose = stillPose(id, format);
     const halfHeight = cameraDistance(pose, width / height) * Math.tan((FOV * Math.PI) / 360);
     const unit = height / 2 / halfHeight;
     /** Centro do relógio na foto, em pixels CSS. */
@@ -79,7 +81,7 @@ for (const format of STILL_FORMATS) {
 
     for (const dial of DIAL_IDS) {
       await page.evaluate((shot) => window.pose(shot), {
-        progress: at,
+        ...(progress === undefined ? {} : { progress }),
         dial,
         seconds: STILL_TIME,
         transparent: true,

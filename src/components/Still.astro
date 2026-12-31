@@ -1,14 +1,27 @@
 ---
-import { stillSources, stillStyles } from "@/scene/stills";
+import type { DialId } from "@/domain/dial/dials";
+import { engravingOverlay, stillSources, stillStyles, type StillId } from "@/scene/stills";
+
+interface Props {
+  still: StillId;
+  dial: DialId;
+  /** Texto gravado no rotor, para a peça de costas. */
+  engraving?: string;
+}
 
 /** A primeira imagem da página. As outras o navegador só busca se precisar delas. */
-const [tall, short, wide] = stillSources("abertura", "salmao");
-const styles = stillStyles((moment) => `[data-still="${moment}"]`);
+const { still, dial, engraving } = Astro.props;
+const [tall, short, wide] = stillSources(still, dial);
+const styles = stillStyles(
+  (id) => `[data-still="${id}"]`,
+  still === "costas" ? ["costas"] : undefined,
+);
+const layouts = engraving === undefined ? [] : (["wide", "short", "tall"] as const);
 ---
 
 <style is:inline set:html={styles}></style>
 <div data-stills>
-  <picture data-still="abertura">
+  <picture data-still={still}>
     <source media={tall?.media} srcset={tall?.srcset} sizes={tall?.sizes} />
     <source media={short?.media} srcset={short?.srcset} sizes={short?.sizes} />
     <img
@@ -21,6 +34,24 @@ const styles = stillStyles((moment) => `[data-still="${moment}"]`);
       fetchpriority="high"
     />
   </picture>
+  {layouts.map((layout) => {
+    const { viewBox, path } = engravingOverlay(layout);
+    return (
+      <svg data-still={still} data-layout={layout} viewBox={viewBox} aria-hidden="true">
+        <path id={`gravacao-${layout}`} d={path} fill="none" />
+        <text class="edge" dy="0.012">
+          <textPath href={`#gravacao-${layout}`} startOffset="50%" text-anchor="middle">
+            {engraving}
+          </textPath>
+        </text>
+        <text>
+          <textPath href={`#gravacao-${layout}`} startOffset="50%" text-anchor="middle">
+            {engraving}
+          </textPath>
+        </text>
+      </svg>
+    );
+  })}
 </div>
 
 <style is:global>
@@ -38,5 +69,43 @@ const styles = stillStyles((moment) => `[data-still="${moment}"]`);
   /* Cada foto tem a própria proporção, que o navegador lê do arquivo. */
   [data-still][data-entering] {
     opacity: 0;
+  }
+
+  svg[data-still] text {
+    font-size: 0.3px;
+    font-weight: 600;
+    letter-spacing: 0.012px;
+    fill: #3b2508;
+  }
+
+  /* A borda de baixo do corte pega luz, como na cena. */
+  svg[data-still] text.edge {
+    fill: rgb(255 236 190 / 0.6);
+  }
+
+  /* A cena usa as mesmas três disposições. Só a gravação da disposição atual aparece. */
+  svg[data-layout="short"],
+  svg[data-layout="tall"] {
+    display: none;
+  }
+
+  @media (orientation: landscape) and (height < 600px) {
+    svg[data-layout="wide"] {
+      display: none;
+    }
+
+    svg[data-layout="short"] {
+      display: block;
+    }
+  }
+
+  @media (orientation: portrait), (width < 820px) and (height >= 600px) {
+    svg[data-layout="wide"] {
+      display: none;
+    }
+
+    svg[data-layout="tall"] {
+      display: block;
+    }
   }
 </style>

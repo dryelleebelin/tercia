@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { DIAL_IDS } from "@/domain/dial/dials";
 import { isPieceNumber, paddedNumber } from "@/domain/reservation/edition";
+import { settledStatus } from "@/domain/reservation/reservation";
 import type { Database } from "../db/client";
 import { addressHmac, hashToken, newCode, newToken, visitorCookie, visitorToken } from "./identity";
 import { forgetOldAttempts, registerAttempt } from "./rate-limit";
@@ -10,6 +11,7 @@ import {
   confirmReservation,
   currentReservation,
   holdPiece,
+  reservationByCode,
   takenNumbers,
   type Changed,
   type PieceReservation,
@@ -97,6 +99,20 @@ export function confirm(request: Request, services: Services, code: string): Pro
 /** DELETE /api/reservations/[codigo] */
 export function cancel(request: Request, services: Services, code: string): Promise<Response> {
   return changeOwn(request, services, code, cancelReservation);
+}
+
+/** A reserva de um código, para a página dela. A situação já considera o vencimento. */
+export async function findPiece(
+  request: Request,
+  { db, now }: Services,
+  code: string,
+): Promise<{ reservation: ReservationView; isOwner: boolean } | undefined> {
+  const token = visitorToken(request);
+  const found = await reservationByCode(db, code, token && hashToken(token));
+  if (!found) return undefined;
+  const { reservation, isOwner } = found;
+  const status = settledStatus(reservation, now());
+  return { reservation: view({ ...reservation, status }, now()), isOwner };
 }
 
 function changeOwn(

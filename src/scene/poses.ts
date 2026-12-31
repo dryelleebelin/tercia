@@ -72,6 +72,14 @@ const KEYFRAMES: Record<Layout, readonly [Keyframe, ...Keyframe[]]> = {
   ]),
 };
 
+/** A peça da reserva: fechada, de costas e quase de frente para quem lê a gravação. */
+const ENGRAVED = { yaw: Math.PI + 0.2, pitch: 0.1, roll: 0.06, separation: 0, turn: 1 } as const;
+export const ENGRAVED_POSES: Record<Layout, Pose> = {
+  wide: { ...ENGRAVED, x: 0.42, y: 0.02, halfWidth: 4.2, halfHeight: 2.75 },
+  short: { ...ENGRAVED, x: 0.42, y: -0.02, halfWidth: 4.2, halfHeight: 2.6 },
+  tall: { ...ENGRAVED, x: 0.02, y: 0.44, halfWidth: 2.6, halfHeight: 5.4 },
+};
+
 function hold(moments: readonly [Moment, ...Moment[]]): readonly [Keyframe, ...Keyframe[]] {
   const [first, ...rest] = moments;
   return [

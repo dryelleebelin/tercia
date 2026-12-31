@@ -4,7 +4,7 @@ import type { DialId } from "@/domain/dial/dials";
 import { NUMBERS } from "@/domain/reservation/edition";
 import { connect } from "../db/client";
 import { attempts, reservations } from "../db/schema";
-import { cancel, confirm, createReservation, listPieces, type Services } from "./api";
+import { cancel, confirm, createReservation, findPiece, listPieces, type Services } from "./api";
 import type { ErrorAnswer, PiecesAnswer, ReservationView } from "./contract";
 
 const ORIGIN = "https://tercia.test";
@@ -63,6 +63,10 @@ class Visitor {
   cancel(code: string, origin?: string | null) {
     const path = `/api/reservations/${code}`;
     return cancel(this.request(path, "DELETE", undefined, origin), services, code);
+  }
+
+  open(code: string) {
+    return findPiece(this.request(`/reserva/${code}`, "GET"), services, code);
   }
 
   async grid(dial: DialId = "salmao") {
@@ -264,6 +268,27 @@ describe("cancelar", () => {
     expect((await other.cancel(code)).status).toBe(404);
     expect((await owner.cancel("nao-existe")).status).toBe(404);
     expect((await owner.grid()).taken).toEqual([7, 8]);
+  });
+});
+
+describe("página da reserva", () => {
+  it("mostra a peça a quem recebe o link, e só quem reservou é tratado como dono", async () => {
+    const owner = new Visitor();
+    const { code } = await owner.holding(7);
+    const piece = { dial: "salmao", number: 7, status: "held" };
+    expect(await owner.open(code)).toMatchObject({ isOwner: true, reservation: piece });
+    expect(await new Visitor().open(code)).toMatchObject({ isOwner: false, reservation: piece });
+    expect(await owner.open("nao-existe")).toBeUndefined();
+  });
+
+  it("diz que venceu mesmo antes de alguém disputar a peça de novo", async () => {
+    const owner = new Visitor();
+    const { code } = await owner.holding(7);
+    time += 10 * MINUTE;
+    expect((await owner.open(code))?.reservation).toMatchObject({
+      status: "expired",
+      remaining: 0,
+    });
   });
 });
 

@@ -1,0 +1,31 @@
+---
+import Piece from "@/components/Piece.astro";
+import Page from "@/layouts/Page.astro";
+import { findPiece } from "@/server/reservations/api";
+import { services } from "@/server/services";
+import { pieceName } from "@/domain/reservation/edition";
+
+export const prerender = false;
+
+const found = await findPiece(Astro.request, services, Astro.params.codigo ?? "");
+// Vazia, a resposta é completada pelo Astro com a página 404.
+if (!found) return new Response(null, { status: 404 });
+
+// A página muda conforme quem abre: só quem reservou vê o botão de cancelar.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+
+const { reservation } = found;
+const name = pieceName(reservation.dial, reservation.number);
+---
+
+<Page
+  title={`${name}, Tércia`}
+  description="Uma peça da série numerada da Tércia, marca fictícia."
+  dial={reservation.dial}
+  unlisted
+>
+  <main>
+    <Piece {...found} />
+  </main>
+</Page>

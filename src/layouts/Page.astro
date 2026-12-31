@@ -1,13 +1,16 @@
 ---
-import { DIAL_IDS, DIALS } from "@/domain/dial/dials";
+import { DIAL_IDS, DIALS, type DialId } from "@/domain/dial/dials";
 import "@/styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  dial?: DialId;
+  /** Fora dos buscadores. */
+  unlisted?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, dial = "salmao", unlisted = false } = Astro.props;
 
 const themes = DIAL_IDS.map((id) => {
   const { background, ink, seconds } = DIALS[id];
@@ -16,13 +19,14 @@ const themes = DIAL_IDS.map((id) => {
 ---
 
 <!doctype html>
-<html lang="pt-BR" data-dial="salmao">
+<html lang="pt-BR" data-dial={dial}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={DIALS.salmao.background} />
+    <meta name="theme-color" content={DIALS[dial].background} />
+    {unlisted && <meta name="robots" content="noindex, nofollow" />}
     <style is:inline set:html={themes}></style>
     <script is:inline>
       document.documentElement.classList.add("js");
