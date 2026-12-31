@@ -1,21 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { onlyColorIn, type Box } from "./pixels";
+import { SCREENS, boxes } from "./screens";
 
 const SALMON = [242, 160, 140] as const;
 const MOMENTS = ["abertura", "mostrador", "camadas", "balanco", "cores"] as const;
 type Moment = (typeof MOMENTS)[number];
-
-const SCREENS = [
-  [360, 740],
-  [390, 800],
-  [768, 1024],
-  [1024, 768],
-  [1280, 900],
-  [1440, 900],
-  [1920, 1080],
-  // 1280 × 900 com zoom de 200%.
-  [640, 450],
-] as const;
 
 async function open(page: Page) {
   await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
@@ -40,27 +29,6 @@ async function hideTexts(page: Page): Promise<() => Promise<void>> {
     content: ".moment, .labels, header { visibility: hidden !important }",
   });
   return () => style.evaluate((element) => (element as Element).remove());
-}
-
-/**
- * Caixas das linhas de texto. O navegador devolve a altura inteira da fonte, que nos títulos passa
- * muito das letras: aqui vale a entrelinha, com folga para acentos e descendentes.
- */
-function boxes(page: Page, selector: string): Promise<Box[]> {
-  return page.evaluate((wanted) => {
-    return [...document.querySelectorAll(wanted)].flatMap((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const style = getComputedStyle(element);
-      const tall = parseFloat(style.lineHeight) + parseFloat(style.fontSize) * 0.14;
-      return [...range.getClientRects()]
-        .filter(({ width, height }) => width > 1 && height > 1)
-        .map(({ x, y, width, height }) => {
-          const real = Math.min(height, tall);
-          return { x, y: y + (height - real) / 2, width, height: real };
-        });
-    });
-  }, selector);
 }
 
 const overlaps = (a: Box, b: Box) =>

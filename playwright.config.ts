@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { DATABASE_URL } from "./tests/e2e/database";
 
 const port = 4321;
 /**
@@ -15,6 +16,7 @@ const phone = { width: 390, height: 800 };
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/database.ts",
   fullyParallel: true,
   timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
@@ -32,6 +34,8 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${port}`,
     url: `http://localhost:${port}`,
+    // Só para testes: o banco local e uma chave que não protege nada.
+    env: { DATABASE_URL, ADDRESS_HMAC_KEY: "chave-so-para-os-testes-de-navegador" },
     reuseExistingServer: !process.env.CI,
   },
   projects: [
