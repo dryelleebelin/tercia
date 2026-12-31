@@ -29,7 +29,7 @@ export const STILL_FORMATS = ["wide", "tall"] as const satisfies readonly StillF
 /** Larguras dos arquivos, em pixels. */
 export const STILL_WIDTHS: Readonly<Record<StillFormat, readonly [number, number]>> = {
   wide: [800, 1600],
-  tall: [500, 1000],
+  tall: [700, 1000],
 };
 
 export function stillFormat(layout: Layout): StillFormat {

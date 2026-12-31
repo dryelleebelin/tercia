@@ -71,7 +71,7 @@ describe("posição das imagens prontas", () => {
   it("oferece a foto em pé, a baixa e a deitada, nesta ordem", () => {
     const [tall, short, wide] = stillSources("balanco", "giz");
     expect(tall?.srcset).toBe(
-      "/relogio/tall-balanco-giz-500.webp 500w, /relogio/tall-balanco-giz-1000.webp 1000w",
+      "/relogio/tall-balanco-giz-700.webp 700w, /relogio/tall-balanco-giz-1000.webp 1000w",
     );
     expect(short?.srcset).toBe(wide?.srcset);
     expect(short?.sizes).not.toBe(wide?.sizes);
