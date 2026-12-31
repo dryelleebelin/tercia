@@ -1,9 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const NOT_FROM_THE_PAGE = [
+  // O driver por software avisa quando o próprio teste lê a tela.
+  /GPU stall due to ReadPixels/,
+  // O gerador de ambiente do three 0.188 cria os níveis do cubo antes de preenchê-lo. É um aviso de
+  // desempenho do Firefox, sem efeito na imagem. Conferir ao atualizar o three.
+  /WebGL warning: generateMipmap: Tex image TEXTURE_CUBE_MAP_\w+ level 0 is incurring lazy/,
+  // O three filtra a sombra na própria textura, e o Firefox avisa uma vez que o filtro varia.
+  /WebGL warning: \w+: Depth texture comparison requests/,
+];
+
 test("a página inicial abre com o nome, a fonte e a cor do mostrador", async ({ page }) => {
   const problems: string[] = [];
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
+  page.on("console", (message) => {
+    if (!["error", "warning"].includes(message.type())) return;
+    if (NOT_FROM_THE_PAGE.some((known) => known.test(message.text()))) return;
+    problems.push(message.text());
+  });
   page.on("pageerror", (e) => problems.push(e.message));
 
   await page.goto("/");

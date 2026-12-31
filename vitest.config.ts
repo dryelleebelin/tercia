@@ -7,7 +7,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/domain/**/*.ts"],
+      include: ["src/domain/**/*.ts", "src/scene/poses.ts"],
       reporter: ["text", "html"],
       thresholds: { lines: 90, functions: 90, statements: 90, branches: 90 },
     },
