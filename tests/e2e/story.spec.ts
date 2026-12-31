@@ -34,16 +34,14 @@ async function hideTexts(page: Page): Promise<() => Promise<void>> {
 const overlaps = (a: Box, b: Box) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test("texto e etiqueta nunca cobrem peça, nos sete tamanhos e com zoom", async ({ page }, {
-  project,
-}) => {
-  test.skip(project.name.endsWith("-celular"), "o teste já percorre os tamanhos de celular");
-  test.setTimeout(180_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await open(page);
-
-  for (const [width, height] of SCREENS) {
+for (const [width, height] of SCREENS) {
+  test(`texto e etiqueta nunca cobrem peça em ${width} × ${height}`, async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name.endsWith("-celular"), "o teste já percorre os tamanhos de celular");
     await page.setViewportSize({ width, height });
+    await open(page);
+
     for (const moment of MOMENTS) {
       const where = `${moment} em ${width} × ${height}`;
       await goTo(page, moment);
@@ -78,8 +76,8 @@ test("texto e etiqueta nunca cobrem peça, nos sete tamanhos e com zoom", async 
       );
       expect(overflow, where).toBe(0);
     }
-  }
-});
+  });
+}
 
 test("a rolagem vai, volta e salta sem deixar texto preso", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
