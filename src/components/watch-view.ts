@@ -40,6 +40,8 @@ export function createWatchView(
 
   const meter = new FrameMeter();
   let scene: WatchScene | undefined;
+  /** Muda se o contexto se perde no meio da montagem. A cena que ficou para trás é descartada. */
+  let attempt = 0;
   let mode: ViewMode = "loading";
   let progress = 0;
   let dial = firstDial;
@@ -58,11 +60,16 @@ export function createWatchView(
   }
 
   async function startScene() {
+    const mine = ++attempt;
     try {
       const { createWatchScene } = await import("@/scene/scene");
       // Sem a fonte carregada, o canvas gravaria com outra.
       if (engraving !== undefined) await document.fonts.load('600 100px "Saira"', engraving);
-      const created = createWatchScene(canvas as HTMLCanvasElement, { onFrame });
+      const created = await createWatchScene(canvas as HTMLCanvasElement, { onFrame });
+      if (mine !== attempt) {
+        created.dispose();
+        return;
+      }
       scene = created;
       created.setDial(dial);
       created.setTime(read);
@@ -136,7 +143,8 @@ export function createWatchView(
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    if (scene) stopScene();
+    attempt++;
+    stopScene();
   });
   canvas.addEventListener("webglcontextrestored", () => {
     if (meter.verdict !== "slow") void startScene();
@@ -183,10 +191,23 @@ function forced(): string | null {
 function canRun3d(): boolean {
   const choice = forced();
   if (choice === "imagens") return false;
-  if (!document.createElement("canvas").getContext("webgl2")) return false;
-  if (choice === "3d") return true;
+  if (choice === "3d") return webgl() !== null;
+  // Sem placa de vídeo, o processador desenharia a poucos quadros por segundo e travaria a página.
+  const context = webgl({ failIfMajorPerformanceCaveat: true });
+  if (!context || isSoftware(context)) return false;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   return !connection?.saveData && !matchMedia("(prefers-reduced-data: reduce)").matches;
+}
+
+function webgl(attributes?: WebGLContextAttributes): WebGL2RenderingContext | null {
+  return document.createElement("canvas").getContext("webgl2", attributes);
+}
+
+/** Alguns navegadores concedem o contexto por software sem avisar. O nome de quem desenha entrega. */
+function isSoftware(context: WebGL2RenderingContext): boolean {
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  const renderer: unknown = context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER);
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(renderer));
 }
 
 /** Espera a primeira pintura para a cena não disputar com o texto e a imagem. */

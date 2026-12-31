@@ -10,7 +10,7 @@ const MINUTE_HAND_AT_8 = [985, 400] as const;
 async function openAt(page: Page, time: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.clock.setFixedTime(new Date(time));
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 15_000 });
   await nextDrawing(page);
 }

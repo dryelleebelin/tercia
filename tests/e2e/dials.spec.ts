@@ -12,7 +12,7 @@ const picker = (page: Page) => page.getByRole("radiogroup", { name: "Cor do most
 async function open(page: Page) {
   // Hora fixa: o ponto medido no mostrador precisa ficar longe dos ponteiros.
   await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {
     document.getElementById("cores")?.scrollIntoView({ behavior: "instant" });
