@@ -38,6 +38,7 @@ export function startPiece(root: HTMLElement): void {
   const state = root.querySelector<HTMLElement>("[data-state]");
   const back = root.querySelector<HTMLAnchorElement>("[data-back]");
   let busy = false;
+  if (button) button.disabled = false;
   button?.addEventListener("click", () => {
     if (busy) return;
     busy = true;

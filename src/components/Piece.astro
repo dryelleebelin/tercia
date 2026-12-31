@@ -77,7 +77,9 @@ const until = new Date(expiresAt).toLocaleString("pt-BR", {
             : "Escolher um número"}
       </a>
       {isOwner && active && (
-        <button type="button" data-cancel data-needs-js>
+        // Desativado até o script chegar: antes disso, o clique se perderia sem aviso.
+        // O Firefox lembraria o estado ao recarregar, e por isso o autocomplete.
+        <button type="button" data-cancel data-needs-js disabled autocomplete="off">
           Cancelar reserva
         </button>
       )}
@@ -154,11 +156,12 @@ const until = new Date(expiresAt).toLocaleString("pt-BR", {
     letter-spacing: -0.05em;
   }
 
+  /* Vazia, continua na página: o leitor de tela só anuncia mudanças em uma região que já existia. */
   .notice:empty {
-    display: none;
+    position: absolute;
   }
 
-  .notice {
+  .notice:not(:empty) {
     padding-left: 14px;
     border-left: 3px solid var(--ink);
     font-weight: 600;
