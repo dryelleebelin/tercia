@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
 import type { DialId } from "@/domain/dial/dials";
+import { NUMBERS } from "@/domain/reservation/edition";
 import { connect } from "../db/client";
 import { attempts, reservations } from "../db/schema";
 import { cancel, confirm, createReservation, listPieces, type Services } from "./api";
@@ -14,7 +15,8 @@ const HOUR = 60 * MINUTE;
 
 const { db, close } = connect(inject("databaseUrl"), 20);
 let time = START;
-const services: Services = { db, now: () => new Date(time) };
+const services: Services = { db, addressKey: "chave-de-teste", now: () => new Date(time) };
+let addresses = 0;
 
 afterAll(close);
 
@@ -23,9 +25,10 @@ beforeEach(async () => {
   await db.execute(sql`truncate ${reservations}, ${attempts}`);
 });
 
-/** Uma pessoa: um navegador com o próprio cookie. */
+/** Uma pessoa: um navegador com o próprio cookie e, por padrão, um endereço só dela. */
 class Visitor {
   cookie: string | undefined;
+  constructor(readonly address = `10.0.0.${++addresses}`) {}
 
   private request(path: string, method: string, body?: unknown, origin: string | null = ORIGIN) {
     const headers = new Headers();
@@ -40,7 +43,7 @@ class Visitor {
 
   async hold(number: unknown, dial: unknown = "salmao", origin?: string | null) {
     const request = this.request("/api/reservations", "POST", { dial, number }, origin);
-    const response = await createReservation(request, services);
+    const response = await createReservation(request, services, this.address);
     this.cookie = response.headers.get("Set-Cookie")?.split(";")[0] ?? this.cookie;
     return response;
   }
@@ -293,6 +296,37 @@ describe("pedido inválido", () => {
     }
     expect((await owner.grid()).taken).toEqual([7]);
     expect(count(await byStatus("confirmed"))).toBe(0);
+  });
+});
+
+describe("limite por endereço", () => {
+  it("a décima primeira tentativa em 10 minutos espera, mesmo em paralelo", async () => {
+    const address = "203.0.113.9";
+    const responses = await Promise.all(
+      NUMBERS.slice(0, 14).map((number) => new Visitor(address).hold(number)),
+    );
+    expect(statuses(responses)).toEqual([
+      ...Array.from({ length: 10 }, () => 201),
+      ...Array.from({ length: 4 }, () => 429),
+    ]);
+    const refused = responses.find(({ status }) => status === 429);
+    expect(refused?.headers.get("Retry-After")).toBe("600");
+    expect((await new Visitor("203.0.113.10").hold(40)).status).toBe(201);
+
+    time += 10 * MINUTE;
+    expect((await new Visitor(address).hold(41)).status).toBe(201);
+  });
+
+  it("guarda só o HMAC do endereço, apagado depois de 1 hora", async () => {
+    await new Visitor("203.0.113.9").holding(7);
+    const [saved] = await db.select().from(attempts);
+    expect(saved?.addressHmac).toMatch(/^[\da-f]{64}$/);
+    time += HOUR;
+    await new Visitor().grid();
+    expect(count(await db.select().from(attempts))).toBe(1);
+    time += 1;
+    await new Visitor().grid();
+    expect(count(await db.select().from(attempts))).toBe(0);
   });
 });
 

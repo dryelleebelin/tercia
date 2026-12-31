@@ -14,6 +14,7 @@ export default defineConfig({
   env: {
     schema: {
       DATABASE_URL: envField.string({ context: "server", access: "secret" }),
+      ADDRESS_HMAC_KEY: envField.string({ context: "server", access: "secret", min: 32 }),
     },
   },
   vite: {

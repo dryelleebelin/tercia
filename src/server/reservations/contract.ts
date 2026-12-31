@@ -9,6 +9,7 @@ export type ErrorCode =
   | "taken"
   | "expired"
   | "canceled"
+  | "too_many_attempts"
   | "unavailable";
 
 export interface ReservationView {

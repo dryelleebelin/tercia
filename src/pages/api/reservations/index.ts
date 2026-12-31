@@ -4,4 +4,5 @@ import { services } from "@/server/services";
 
 export const prerender = false;
 
-export const POST: APIRoute = ({ request }) => createReservation(request, services);
+export const POST: APIRoute = ({ request, clientAddress }) =>
+  createReservation(request, services, clientAddress);

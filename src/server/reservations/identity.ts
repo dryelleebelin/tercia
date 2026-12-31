@@ -1,5 +1,5 @@
-/** Quem é a pessoa, sem guardar o que a identifica. */
-import { createHash, randomBytes } from "node:crypto";
+/** Quem é a pessoa e de onde ela vem, sem guardar nenhum dos dois como chegaram. */
+import { createHash, createHmac, randomBytes } from "node:crypto";
 
 const COOKIE = "tercia_visitante";
 const TOKEN = /^[\w-]{43}$/;
@@ -23,6 +23,10 @@ export function visitorCookie(token: string, url: URL): string {
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+export function addressHmac(address: string, key: string): string {
+  return createHmac("sha256", key).update(address).digest("hex");
 }
 
 /** Código público da reserva: 72 bits sorteados, sem relação com a peça. */

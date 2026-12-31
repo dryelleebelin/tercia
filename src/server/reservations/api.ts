@@ -3,7 +3,8 @@ import { z } from "zod";
 import { DIAL_IDS } from "@/domain/dial/dials";
 import { isPieceNumber, paddedNumber } from "@/domain/reservation/edition";
 import type { Database } from "../db/client";
-import { hashToken, newCode, newToken, visitorCookie, visitorToken } from "./identity";
+import { addressHmac, hashToken, newCode, newToken, visitorCookie, visitorToken } from "./identity";
+import { forgetOldAttempts, registerAttempt } from "./rate-limit";
 import {
   cancelReservation,
   confirmReservation,
@@ -17,6 +18,7 @@ import type { ErrorCode, PiecesAnswer, ReservationView } from "./contract";
 
 export interface Services {
   readonly db: Database;
+  readonly addressKey: string;
   readonly now: () => Date;
 }
 
@@ -27,6 +29,7 @@ const ERRORS: Readonly<Record<ErrorCode, readonly [status: number, message: stri
   taken: [409, "Esse número acabou de ser reservado."],
   expired: [410, "O prazo dessa reserva acabou e o número voltou para a série."],
   canceled: [410, "Essa reserva foi cancelada."],
+  too_many_attempts: [429, "Foram muitas tentativas seguidas. Espere um pouco e tente de novo."],
   unavailable: [503, "A reserva está fora do ar. Tente de novo em instantes."],
 };
 
@@ -40,6 +43,7 @@ export function listPieces(request: Request, services: Services): Promise<Respon
     const now = services.now();
     const dial = dialSchema.safeParse(new URL(request.url).searchParams.get("dial"));
     if (!dial.success) return failure("invalid_request");
+    await forgetOldAttempts(db, now);
     const token = visitorToken(request);
     const [taken, mine] = await Promise.all([
       takenNumbers(db, dial.data, now),
@@ -51,7 +55,11 @@ export function listPieces(request: Request, services: Services): Promise<Respon
 }
 
 /** POST /api/reservations */
-export function createReservation(request: Request, services: Services): Promise<Response> {
+export function createReservation(
+  request: Request,
+  services: Services,
+  address: string,
+): Promise<Response> {
   return guarded(async () => {
     const { db } = services;
     const now = services.now();
@@ -59,6 +67,11 @@ export function createReservation(request: Request, services: Services): Promise
     if (!sameOrigin(request)) return failure("foreign_origin");
     const body = holdSchema.safeParse(await request.json().catch(() => undefined));
     if (!body.success) return failure("invalid_request");
+
+    await forgetOldAttempts(db, now);
+    const wait = await registerAttempt(db, addressHmac(address, services.addressKey), now);
+    if (wait !== undefined)
+      return failure("too_many_attempts", {}, { "Retry-After": String(wait) });
 
     const { dial, number } = body.data;
     const token = visitorToken(request) ?? newToken();
