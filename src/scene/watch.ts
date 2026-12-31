@@ -40,6 +40,10 @@ export interface Watch {
   setSeparation(amount: number, turn: number, layout: Layout): void;
   /** Põe todas as peças móveis na posição da hora, em segundos desde a meia-noite. */
   setTime(seconds: number): void;
+  /** Mostra como borrão o que se move depressa demais para o olho. */
+  setBlurred(blurred: boolean): void;
+  /** Giro do rotor, em radianos, a partir do repouso. */
+  setRotor(angle: number): void;
 }
 
 export function buildWatch(materials: Materials): Watch {
@@ -51,7 +55,10 @@ export function buildWatch(materials: Materials): Watch {
     hands: new Group(),
     dial: new Group(),
     case: new Group(),
-    ...movement,
+    train: movement.train,
+    balance: movement.balance,
+    plate: movement.plate,
+    rotor: movement.rotor,
   };
   root.add(...LAYER_IDS.map((id) => layers[id]));
 
@@ -108,6 +115,10 @@ export function buildWatch(materials: Materials): Watch {
       minute.rotation.z = arborAngle("center", time);
       seconds.rotation.z = arborAngle("seconds", time);
       movement.setTime(time);
+    },
+    setBlurred: movement.setBlurred,
+    setRotor(angle) {
+      movement.rotor.rotation.z = angle;
     },
   };
 }

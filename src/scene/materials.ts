@@ -38,6 +38,18 @@ function stripes(): DataTexture {
   return texture;
 }
 
+/** Peça rápida demais para o olho: translúcida e sem esconder o que está atrás. */
+function veil(color: string, opacity: number): MeshStandardMaterial {
+  return new MeshStandardMaterial({
+    color,
+    metalness: 0.6,
+    roughness: 0.6,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+  });
+}
+
 export function createMaterials() {
   return {
     polishedSteel: new MeshPhysicalMaterial({
@@ -56,6 +68,8 @@ export function createMaterials() {
       roughness: 0.34,
       map: stripes(),
     }),
+    steelVeil: veil("#c9ccd1", 0.4),
+    brassVeil: veil("#e6b25a", 0.3),
     leather: new MeshStandardMaterial({ roughness: 0.75 }),
     thread: new MeshStandardMaterial({ roughness: 0.9 }),
     ink: new MeshStandardMaterial({ metalness: 0.7, roughness: 0.3 }),
