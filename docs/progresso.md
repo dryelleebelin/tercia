@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapa 1 pronta nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 2, calibre.
+**Situação atual:** etapas 1 e 2 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 3, relógio fechado.
 
 ## Portão de toda etapa
 
@@ -37,10 +37,10 @@ Uma etapa só termina com tudo isto:
 
 ### 2. Calibre
 
-- [ ] Só o domínio, com todos os valores da seção 4 em teste, antes de qualquer desenho
-- [ ] `feat: modela eixos e relações do calibre`
-- [ ] `feat: calcula ângulos a partir da hora`
-- [ ] `test: garante encaixe dos dentes em qualquer instante`
+- [x] Só o domínio, com todos os valores da seção 4 em teste, antes de qualquer desenho
+- [x] `feat: modela eixos e relações do calibre`
+- [x] `feat: calcula ângulos a partir da hora`
+- [x] `test: garante encaixe dos dentes em qualquer instante`
 
 ### 3. Relógio fechado
 
@@ -143,7 +143,7 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.
 - **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
 - **Eixo de escape e balanço:** o eixo fica a 0,371 do centro do balanço, cujo raio é 0,5. Ele também não pode atravessar o nível do balanço, além do nível da roda do centro.
-- **Raio da roda de escape:** a especificação dá os 20 dentes, mas não o raio. Definir na etapa 2, deixando espaço para a âncora entre o escape e o balanço.
+- **Raio da roda de escape:** definido em 0,18, com a âncora a 0,211 do escape e 0,160 do balanço. Os níveis de cada par estão em `src/domain/calibre/calibre.ts`.
 - **Altura de 9,4 mm:** na escala em que a caixa tem 38 mm, o protótipo mede cerca de 9,0 mm do rotor ao vidro. Ajustar as alturas para o texto ser verdade.
 - **Teste de disputa e limite de tentativas:** 50 pedidos do mesmo endereço cairiam no limite de 10. O teste usa 50 visitantes em 50 endereços, e o limite tem teste próprio.
 - **Apagar o HMAC depois de 1 hora:** sem tarefa agendada, a limpeza acontece em toda leitura ou reserva. Sem nenhum acesso, o registro fica até o próximo. Registrar no README como limite conhecido.
