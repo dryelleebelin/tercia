@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 4 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 5, história da página.
+**Situação atual:** etapas 1 a 5 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 6, cores, ficha e calibre em SVG.
 
 ## Portão de toda etapa
 
@@ -63,12 +63,14 @@ Uma etapa só termina com tudo isto:
 
 ### 5. História da página
 
-- [ ] Poses, textos, etiquetas, lista de momentos, velocidade do tempo, pausa e celular
-- [ ] `feat: conduz a cena pela rolagem`
-- [ ] `feat: posiciona etiquetas sem colisão`
-- [ ] `feat: controla a velocidade do tempo`
-- [ ] `feat: adapta a história ao celular`
-- [ ] `fix(a11y): permite pausar e pular entre momentos`
+- [x] Poses, textos, etiquetas, lista de momentos, velocidade do tempo, pausa e celular
+- [x] `feat: conduz a cena pela rolagem`
+- [x] `feat: posiciona etiquetas sem colisão`
+- [x] `feat: controla a velocidade do tempo`
+- [x] `feat: adapta a história ao celular`
+- [x] `fix(a11y): permite pausar e pular entre momentos`
+
+- Os cinco momentos lado a lado com a referência em `docs/comparacoes/etapa-5-*.png`.
 
 ### 6. Cores, ficha e calibre em SVG
 
@@ -147,6 +149,10 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **Tempo para abrir a cena:** cerca de 0,5 s com placa de vídeo e 2,5 s por software, medidos nesta máquina.
 - **Desenhos por quadro:** 19 com a caixa fechada e 44 com ela aberta, já com o mapa de sombra. O protótipo faz 168. O limite de 70 está em `src/scene/watch.test.ts`.
 - **Separação das camadas:** a caixa corre para trás na vista de frente e para a frente na vista de costas. No protótipo ela encobria metade das rodas e o balanço.
+- **Etiqueta "Ponteiros" de costas:** some no momento do balanço, porque o mostrador encobre os ponteiros nessa vista. As outras seis ficam.
+- **Tela baixa e larga** (celular deitado ou zoom de 200%): tem poses próprias, com o relógio ao lado do texto.
+- **Borrão do escape e do balanço:** entra a partir de 5×, e não só a 60×. A 10×, o balanço já faria 40 idas e voltas por segundo e piscaria.
+- **Botão "Reservar" e troca de cor no último momento:** entram nas etapas 9 e 6, quando tiverem função.
 - **Dentes:** perfil cicloidal, com cruzamento de contornos testado em 400 instantes por par. O escape e a âncora também têm teste, ao longo de duas batidas.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
 - **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.

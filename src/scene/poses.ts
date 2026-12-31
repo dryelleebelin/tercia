@@ -1,6 +1,7 @@
 /** Onde o relógio está e para onde olha em cada ponto da rolagem. */
 
-export type Layout = "wide" | "tall";
+/** Tela deitada, em pé, ou deitada e baixa. */
+export type Layout = "wide" | "tall" | "short";
 
 export interface Pose {
   /** Posição na tela: de -1 (esquerda ou base) a 1 (direita ou topo). */
@@ -31,8 +32,12 @@ export const FOV = 24;
 export const CASE_HALF_WIDTH = { left: 2.15, right: 2.45 } as const;
 
 const TILT = { yaw: -0.32, pitch: 0.2, roll: -0.2, separation: 0, turn: 0 } as const;
-const SIDE = { yaw: -0.98, pitch: 0.34, roll: 0, separation: 1, turn: 0 } as const;
-const BACK = { yaw: -2.12, pitch: 0.12, roll: 0, separation: 1, turn: 1 } as const;
+/**
+ * Aberto, o relógio é visto um pouco de baixo: a pilha sobe para o lado do vidro e deixa livre o
+ * canto do título, que no protótipo ficava embaixo do aro.
+ */
+const SIDE = { yaw: -0.98, pitch: -0.26, roll: 0, separation: 1, turn: 0 } as const;
+const BACK = { yaw: -2.12, pitch: -0.3, roll: 0, separation: 1, turn: 1 } as const;
 /** De frente outra vez, depois de completar a volta. */
 const FACING = {
   yaw: -0.28 - 2 * Math.PI,
@@ -47,15 +52,22 @@ const KEYFRAMES: Record<Layout, readonly [Keyframe, ...Keyframe[]]> = {
   wide: hold([
     [0, 0.04, { ...TILT, x: 0.41, y: 0.04, halfWidth: 4.25, halfHeight: 3 }],
     [0.13, 0.22, { ...TILT, x: 0.66, y: 0.05, halfWidth: 3.2, halfHeight: 2.25 }],
-    [0.42, 0.55, { ...SIDE, x: 0, y: 0.15, halfWidth: 4.72, halfHeight: 3.32 }],
-    [0.66, 0.76, { ...BACK, x: -0.19, y: 0.15, halfWidth: 4.72, halfHeight: 3.32 }],
+    [0.42, 0.55, { ...SIDE, x: 0.21, y: 0.13, halfWidth: 5.8, halfHeight: 4.07 }],
+    [0.66, 0.76, { ...BACK, x: -0.07, y: 0.09, halfWidth: 5.3, halfHeight: 3.7 }],
     [0.92, 1, { ...FACING, x: 0.12, y: 0.125, halfWidth: 3.7, halfHeight: 2.85 }],
   ]),
+  short: hold([
+    [0, 0.04, { ...TILT, x: 0.41, y: 0.04, halfWidth: 4.25, halfHeight: 3 }],
+    [0.13, 0.22, { ...TILT, x: 0.66, y: 0.05, halfWidth: 3.2, halfHeight: 2.25 }],
+    [0.42, 0.55, { ...SIDE, x: 0.48, y: -0.14, halfWidth: 6.5, halfHeight: 4.5 }],
+    [0.66, 0.76, { ...BACK, x: -0.39, y: -0.14, halfWidth: 6.5, halfHeight: 4.5 }],
+    [0.92, 1, { ...FACING, x: 0.3, y: 0.05, halfWidth: 3.9, halfHeight: 2.9 }],
+  ]),
   tall: hold([
-    [0, 0.04, { ...TILT, x: -0.03, y: 0.2, halfWidth: 2.55, halfHeight: 4.4 }],
-    [0.13, 0.22, { ...TILT, x: -0.02, y: 0.22, halfWidth: 2.2, halfHeight: 3.9 }],
-    [0.42, 0.55, { ...SIDE, x: 0.05, y: 0.2, halfWidth: 3.1, halfHeight: 6.3 }],
-    [0.66, 0.76, { ...BACK, x: 0.05, y: 0.2, halfWidth: 3.1, halfHeight: 6.3 }],
+    [0, 0.04, { ...TILT, x: -0.03, y: 0.2, halfWidth: 2.55, halfHeight: 5.4 }],
+    [0.13, 0.22, { ...TILT, x: -0.04, y: 0.42, halfWidth: 2.3, halfHeight: 4 }],
+    [0.42, 0.55, { ...SIDE, x: 0.06, y: 0.375, halfWidth: 3.55, halfHeight: 6.1 }],
+    [0.66, 0.76, { ...BACK, x: 0.03, y: 0.26, halfWidth: 3.45, halfHeight: 5.93 }],
     [0.92, 1, { ...FACING, x: -0.03, y: 0.22, halfWidth: 2.55, halfHeight: 4.6 }],
   ]),
 };
@@ -74,8 +86,14 @@ function hold(moments: readonly [Moment, ...Moment[]]): readonly [Keyframe, ...K
 
 type Moment = readonly [from: number, to: number, pose: Pose];
 
+/**
+ * Tela baixa e larga, como a de um celular deitado ou a de um computador com zoom de 200%, tem
+ * disposição própria: em cima do texto não sobraria altura para o relógio, e ele vai para o lado.
+ */
 export function layoutFor(width: number, height: number): Layout {
-  return width < 820 || width < height ? "tall" : "wide";
+  if (width < height) return "tall";
+  if (height < 600) return "short";
+  return width < 820 ? "tall" : "wide";
 }
 
 /** Distância da câmera para caber a largura e a altura que a pose pede. */

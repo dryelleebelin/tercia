@@ -62,7 +62,6 @@ export function trainParts(): ArborParts[] {
         steel.push(gear(shapeOf(pairs(gearOutline(id))), id));
       }
     }
-    if (arbor === "escape") steel.push(escapeWheel());
     return { arbor, brass: brass.length > 0 ? merge(brass) : undefined, steel: merge(steel) };
   });
 }
@@ -141,10 +140,38 @@ function coil(from: number, to: number, turns: number, thickness: number, steps:
   return new TubeGeometry(new Spiral(from, to, turns), steps, thickness, 5);
 }
 
-function escapeWheel(): BufferGeometry {
+/** Raio de dentro e de fora do aro liso da roda de escape. */
+const ESCAPE_RIM = { inner: 0.105, outer: 0.13 } as const;
+const ESCAPE_DEPTH = 0.022;
+
+export function escapeWheel(): BufferGeometry {
   const shape = shapeOf(pairs(escapeWheelOutline()));
-  shape.holes.push(...windows(0.05, 0.105, 4, 0.02));
-  return plate(shape, 0.022, ESCAPEMENT.z, TOOTH_BEVEL).rotateZ(escapeWheelAngle(0));
+  shape.holes.push(...windows(0.05, ESCAPE_RIM.inner, 4, 0.02));
+  return plate(shape, ESCAPE_DEPTH, ESCAPEMENT.z, TOOTH_BEVEL).rotateZ(escapeWheelAngle(0));
+}
+
+function ring(inner: number, outer: number, depth: number, z: number): BufferGeometry {
+  const shape = new Shape().absarc(0, 0, outer, 0, Math.PI * 2, false);
+  shape.holes.push(circleHole(0, 0, inner));
+  return plate(shape, depth, z, 0.002, 72);
+}
+
+/**
+ * O que o olho vê quando a roda de escape e o balanço andam depressa demais: o aro continua nítido,
+ * e dentes, raios e parafusos viram um véu.
+ */
+export function blurredParts() {
+  const { radius, outerRadius, z } = BALANCE;
+  return {
+    escape: {
+      rim: ring(ESCAPE_RIM.inner, ESCAPE_RIM.outer, ESCAPE_DEPTH, ESCAPEMENT.z),
+      veil: ring(0.03, ESCAPEMENT.wheelRadius, 0.006, ESCAPEMENT.z),
+    },
+    balance: {
+      rim: ring(radius - 0.065, radius, 0.036, z),
+      veil: ring(0.03, outerRadius, 0.006, z),
+    },
+  };
 }
 
 /** Distância do centro do balanço ao pino que empurra a âncora. */

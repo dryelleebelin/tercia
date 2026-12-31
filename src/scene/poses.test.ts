@@ -9,6 +9,7 @@ const SCREENS = [
   [1280, 900],
   [1440, 900],
   [1920, 1080],
+  [640, 450],
 ] as const;
 
 /** Meia largura e meia altura, em unidades da cena, do que a câmera vê no plano do relógio. */
@@ -25,6 +26,8 @@ describe("enquadramento", () => {
     expect(layoutFor(768, 1024)).toBe("tall");
     expect(layoutFor(1024, 768)).toBe("wide");
     expect(layoutFor(1920, 1080)).toBe("wide");
+    expect(layoutFor(640, 450)).toBe("short");
+    expect(layoutFor(740, 360)).toBe("short");
   });
 
   it.each(SCREENS)("em %d × %d, a caixa e a coroa cabem na abertura e nas cores", (w, h) => {
@@ -43,7 +46,7 @@ describe("enquadramento", () => {
   });
 
   it("muda sem saltos ao longo da rolagem", () => {
-    for (const layout of ["wide", "tall"] as const) {
+    for (const layout of ["wide", "tall", "short"] as const) {
       let previous = poseAt(0, layout);
       for (let i = 1; i <= 1000; i++) {
         const current = poseAt(i / 1000, layout);

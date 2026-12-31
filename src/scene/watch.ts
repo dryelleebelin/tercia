@@ -40,6 +40,10 @@ export interface Watch {
   setSeparation(amount: number, turn: number, layout: Layout): void;
   /** Põe todas as peças móveis na posição da hora, em segundos desde a meia-noite. */
   setTime(seconds: number): void;
+  /** Mostra como borrão o que se move depressa demais para o olho. */
+  setBlurred(blurred: boolean): void;
+  /** Giro do rotor, em radianos, a partir do repouso. */
+  setRotor(angle: number): void;
 }
 
 export function buildWatch(materials: Materials): Watch {
@@ -51,7 +55,10 @@ export function buildWatch(materials: Materials): Watch {
     hands: new Group(),
     dial: new Group(),
     case: new Group(),
-    ...movement,
+    train: movement.train,
+    balance: movement.balance,
+    plate: movement.plate,
+    rotor: movement.rotor,
   };
   root.add(...LAYER_IDS.map((id) => layers[id]));
 
@@ -94,7 +101,7 @@ export function buildWatch(materials: Materials): Watch {
       }
       const away = Math.min(1, amount / STRAP_GONE);
       for (const [id, halves] of Object.entries(straps)) {
-        halves.visible = id === layout && away < 1;
+        halves.visible = (id === "tall") === (layout === "tall") && away < 1;
         halves.children.forEach((half, i) => {
           half.position.y = (i === 0 ? 1 : -1) * away * away * STRAP_TRAVEL;
         });
@@ -109,10 +116,14 @@ export function buildWatch(materials: Materials): Watch {
       seconds.rotation.z = arborAngle("seconds", time);
       movement.setTime(time);
     },
+    setBlurred: movement.setBlurred,
+    setRotor(angle) {
+      movement.rotor.rotation.z = angle;
+    },
   };
 }
 
-function strapFor(layout: Layout, materials: Materials): Group {
+function strapFor(layout: keyof typeof STRAP_BEND, materials: Materials): Group {
   const bend = STRAP_BEND[layout];
   const leather = strap(bend);
   const thread = stitches(bend);

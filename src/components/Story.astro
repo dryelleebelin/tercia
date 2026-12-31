@@ -1,0 +1,536 @@
+---
+import { LABELS } from "@/scene/labels";
+import { MOMENTS } from "@/scene/moments";
+
+const SPEEDS = [1, 10, 60];
+---
+
+<section class="story" data-story aria-label="O relógio por dentro">
+  {MOMENTS.map(({ id, at }) => (
+    <div class="mark" id={id} style={`--at:${at}`} />
+  ))}
+
+  <div class="stage" data-stage>
+    <div
+      class="watch"
+      role="img"
+      aria-label="Relógio mecânico de aço com pulseira de couro. Ele se abre em camadas conforme a rolagem."
+    >
+      <canvas data-watch></canvas>
+    </div>
+
+    <header>
+      <a class="brand" href="#abertura">
+        Tércia
+      </a>
+      <nav aria-label="Momentos">
+        <ul>
+          {MOMENTS.map(({ id, label }) => (
+            <li>
+              <a href={`#${id}`} data-jump={id}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <button class="pause" type="button" data-pause>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path class="bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"></path>
+          <path class="play" d="M4 2l9.5 6L4 14z"></path>
+        </svg>
+        <span data-pause-label>Pausar movimento</span>
+      </button>
+    </header>
+
+    <div class="moment opening" data-moment="abertura">
+      <p>Relógio automático de 38&nbsp;mm. Role para abrir a caixa.</p>
+      <h1>Tércia</h1>
+    </div>
+
+    <div class="moment dial" data-moment="mostrador">
+      <h2>O mostrador é a própria página</h2>
+      <p>
+        Sem moldura e sem fundo. A cor que você vê é a do esmalte, e ela segue até a borda da tela.
+      </p>
+    </div>
+
+    <div class="moment layers" data-moment="camadas">
+      <h2>Sete camadas em 9,4&nbsp;milímetros</h2>
+      <p>
+        As rodas estão ligadas dente a dente. Enquanto a do centro dá uma volta, a dos segundos dá
+        sessenta.
+      </p>
+      <p class="sr-only">
+        Da frente para trás: {LABELS.map(({ text }) => text.toLowerCase()).join(", ")}.
+      </p>
+      <div class="time">
+        <div class="speeds" role="radiogroup" aria-labelledby="speed-label" data-speeds>
+          <span id="speed-label">Velocidade do tempo</span>
+          {SPEEDS.map((speed) => (
+            <label>
+              <input type="radio" name="speed" value={speed} checked={speed === 1} />
+              <span>{speed}×</span>
+            </label>
+          ))}
+        </div>
+        <button type="button" data-local hidden>
+          Voltar para a hora certa
+        </button>
+        <p class="note" data-paused-note hidden>
+          Retome o movimento para acelerar o tempo.
+        </p>
+      </div>
+    </div>
+
+    <div class="moment back" data-moment="balanco">
+      <h2>Oito batidas por segundo</h2>
+      <p>
+        O balanço vai e volta quatro vezes por segundo. Cada ida e cada volta soltam meio dente da
+        roda de escape, e é esse passo que o ponteiro dos segundos mostra.
+      </p>
+    </div>
+
+    <div class="moment colors" data-moment="cores">
+      <h2>Escolha o seu mostrador</h2>
+      <p class="price">R$&nbsp;9.800</p>
+    </div>
+
+    <div class="labels" data-labels aria-hidden="true">
+      {LABELS.map(({ id, text }) => (
+        <div data-label={id}>
+          <i />
+          <span>{text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startStory } from "./story";
+
+  const root = document.querySelector<HTMLElement>("[data-story]");
+  if (root) startStory(root);
+</script>
+
+<style>
+  .story {
+    position: relative;
+  }
+
+  .mark {
+    position: absolute;
+    top: 0;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .watch {
+    position: relative;
+    height: 100svh;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3vw, 44px);
+    padding: 14px clamp(18px, 3.2vw, 40px);
+    pointer-events: none;
+  }
+
+  header > * {
+    pointer-events: auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 21px;
+    font-stretch: 125%;
+    font-weight: 600;
+  }
+
+  /* O fundo na cor da página mantém a lista legível quando a pulseira passa por trás. */
+  nav ul {
+    display: flex;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--dial);
+    list-style: none;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 16px;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  nav a:hover {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+
+  nav a[aria-current] {
+    font-weight: 600;
+    text-decoration-color: currentColor;
+  }
+
+  /* O contorno na cor da página separa o botão da pulseira quando os dois se cruzam. */
+  .pause {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--dial);
+    box-shadow: 0 0 0 3px var(--dial);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .pause path {
+    fill: currentColor;
+  }
+
+  .pause .play,
+  :global([data-motion="paused"]) .pause .bars {
+    display: none;
+  }
+
+  :global([data-motion="paused"]) .pause .play {
+    display: block;
+  }
+
+  .moment {
+    padding: 24px clamp(18px, 3.2vw, 40px);
+  }
+
+  h1 {
+    margin-top: 0.14em;
+    font-size: clamp(70px, 14.4vw, 270px);
+    font-stretch: 125%;
+    font-weight: 300;
+    line-height: 0.78;
+    letter-spacing: -0.065em;
+  }
+
+  .opening p {
+    max-width: 23ch;
+    padding-left: 8px;
+    font-size: 20px;
+  }
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: clamp(36px, 4.6vw, 74px);
+    font-stretch: 78%;
+    font-weight: 600;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .price {
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 14px;
+    min-height: 44px;
+    margin-top: 12px;
+  }
+
+  .speeds {
+    display: flex;
+    align-items: center;
+  }
+
+  #speed-label {
+    margin-right: 6px;
+  }
+
+  .speeds label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .speeds input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .speeds label:has(:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    font-weight: 700;
+  }
+
+  .speeds label:has(:focus-visible) {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .time button {
+    min-height: 44px;
+    padding: 0;
+    font-weight: 500;
+    text-decoration: underline 1.5px;
+    text-underline-offset: 5px;
+  }
+
+  .note {
+    font-size: 16px;
+  }
+
+  /* O botão entra no lugar do rótulo. O bloco não cresce, e o título fica onde está. */
+  .time:has(button:not([hidden])) #speed-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .labels {
+    display: none;
+  }
+
+  /* Daqui para baixo, a história com rolagem. Sem JavaScript, os textos ficam um depois do outro. */
+  :global(.js) .story {
+    height: 620vh;
+  }
+
+  :global(.js) .mark {
+    top: calc(var(--at) * (100% - 100svh));
+  }
+
+  :global(.js) .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  :global(.js) .watch {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  /* Só o texto do momento atual aparece. Os outros continuam na ordem de leitura. */
+  :global(.js) .moment {
+    position: absolute;
+    bottom: 40px;
+    left: clamp(18px, 3.2vw, 40px);
+    max-width: min(clamp(430px, 27vw, 520px), 38vw);
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(.js) .moment.opening {
+    bottom: 20px;
+    left: clamp(12px, 2.5vw, 32px);
+    max-width: none;
+    opacity: 1;
+  }
+
+  :global(.js) .moment.dial {
+    top: 24%;
+    bottom: auto;
+  }
+
+  :global(.js) .moment.back {
+    right: clamp(18px, 3.2vw, 40px);
+    left: auto;
+  }
+
+  :global(.js) .moment[data-current] {
+    pointer-events: auto;
+  }
+
+  :global(.js) .labels {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .labels div {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .labels div[data-shown] {
+    opacity: 1;
+  }
+
+  .labels span,
+  .labels i {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .labels span {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .labels i {
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: currentColor;
+  }
+
+  @media (height < 600px) and (orientation: landscape) {
+    header {
+      gap: 12px;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 30px;
+    }
+
+    .labels span {
+      font-size: 14px;
+    }
+
+    .moment p {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    :global(.js) .moment {
+      bottom: 16px;
+    }
+
+    :global(.js) .moment.dial {
+      top: 76px;
+    }
+  }
+
+  @media (width < 820px) and (height >= 600px), (orientation: portrait) {
+    header {
+      padding-block: 8px;
+    }
+
+    nav {
+      position: fixed;
+      inset: auto 0 0;
+      padding: 0 8px;
+    }
+
+    :global(.js) nav {
+      position: absolute;
+      inset: calc(100svh - 48px) 0 auto;
+    }
+
+    nav ul {
+      justify-content: space-between;
+    }
+
+    nav a {
+      padding: 0 6px;
+      font-size: 15px;
+      font-stretch: 84%;
+    }
+
+    h1 {
+      font-size: min(25vw, 160px);
+    }
+
+    h2 {
+      font-size: 42px;
+    }
+
+    .opening p {
+      font-size: 17px;
+    }
+
+    :global(.js) .moment,
+    :global(.js) .moment.back {
+      right: 18px;
+      bottom: 62px;
+      left: 18px;
+      max-width: 560px;
+    }
+
+    :global(.js) .moment.opening {
+      bottom: 68px;
+      left: 12px;
+    }
+
+    :global(.js) .moment.dial {
+      top: auto;
+      bottom: 62px;
+    }
+
+    .time {
+      gap: 0 8px;
+    }
+
+    .time button {
+      font-size: 16px;
+      font-stretch: 84%;
+    }
+
+    .labels span {
+      font-size: 14px;
+    }
+  }
+
+  @media (width < 480px), (width < 1000px) and (orientation: landscape) {
+    .pause {
+      padding: 0 14px;
+    }
+
+    .pause span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>
