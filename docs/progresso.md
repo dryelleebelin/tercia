@@ -1,0 +1,198 @@
+# Progresso
+
+Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
+
+**Situação atual:** etapa 0 concluída. Próxima: etapa 1, base do projeto.
+
+## Portão de toda etapa
+
+Uma etapa só termina com tudo isto:
+
+- tipos, lint, testes e build sem erro;
+- comparação visual com as capturas de `referencia/`;
+- commits feitos, no mínimo os listados na etapa;
+- este arquivo atualizado;
+- branch unida à `main` com `--no-ff` e envio ao GitHub, depois que o repositório existir.
+
+## Etapas
+
+### 0. Preparação
+
+- [x] Pasta conferida: estava vazia
+- [x] `referencia/prototipo.html` gravado sem mudança
+- [x] Protótipo aberto no Chrome e interações usadas, em 1280 × 900 e 390 × 800
+- [x] Capturas dos cinco momentos, das quatro cores e da ficha
+- [x] `docs/especificacao.md`, `docs/progresso.md` e `CLAUDE.md`
+- [x] Plano aprovado em 31/12/2026
+- [x] `chore: adiciona protótipo de referência e especificação`
+
+### 1. Base do projeto
+
+- [ ] Astro, React, TypeScript estrito, lint, formatação, Vitest, Playwright e CI com PostgreSQL
+- [ ] Regra de lint: `domain` não importa de `scene`, `server` nem `islands`
+- [ ] `chore: cria projeto Astro com TypeScript estrito`
+- [ ] `test: configura Vitest e Playwright`
+- [ ] `ci: verifica tipos, lint, testes e build`
+
+### 2. Calibre
+
+- [ ] Só o domínio, com todos os valores da seção 4 em teste, antes de qualquer desenho
+- [ ] `feat: modela eixos e relações do calibre`
+- [ ] `feat: calcula ângulos a partir da hora`
+- [ ] `test: garante encaixe dos dentes em qualquer instante`
+
+### 3. Relógio fechado
+
+- [ ] Caixa, mostrador, ponteiros, pulseira, coroa e materiais
+- [ ] Portão extra: comparação com a referência nas quatro cores, no computador e no celular
+- [ ] `feat: cria caixa, mostrador e pulseira`
+- [ ] `feat: move ponteiros pelo calibre`
+- [ ] `feat: projeta sombra dos ponteiros no mostrador`
+
+### 4. Mecanismo
+
+- [ ] Rodas, pinhões, âncora, balanço, platina e rotor, com a separação das camadas
+- [ ] Portão extra: mostrar de perto dois pares engrenados, em três instantes
+- [ ] `feat: gera rodas dentadas a partir do calibre`
+- [ ] `feat: monta balanço, platina e rotor`
+- [ ] `feat: separa o mecanismo em camadas`
+- [ ] `perf: junta geometrias do mesmo material`
+
+### 5. História da página
+
+- [ ] Poses, textos, etiquetas, lista de momentos, velocidade do tempo, pausa e celular
+- [ ] `feat: conduz a cena pela rolagem`
+- [ ] `feat: posiciona etiquetas sem colisão`
+- [ ] `feat: controla a velocidade do tempo`
+- [ ] `feat: adapta a história ao celular`
+- [ ] `fix(a11y): permite pausar e pular entre momentos`
+
+### 6. Cores, ficha e calibre em SVG
+
+- [ ] `feat: troca a cor do mostrador e da página`
+- [ ] `feat: desenha o calibre em SVG`
+- [ ] `feat: mostra dentes e voltas de cada roda`
+
+### 7. Imagens e versão sem 3D
+
+- [ ] `feat: gera imagens de cada momento`
+- [ ] `feat: conta a história sem WebGL`
+- [ ] `perf: troca para imagens em aparelho lento`
+
+### 8. Reserva no servidor
+
+- [ ] Esquema, migrações, API e prova de disputa em um PostgreSQL de verdade, não em simulação
+- [ ] `feat: adiciona esquema e peças numeradas`
+- [ ] `feat: segura número por dez minutos`
+- [ ] `test: prova que só uma pessoa leva o número`
+- [ ] `feat: confirma, troca e cancela reserva`
+- [ ] `feat: limita tentativas por endereço`
+
+### 9. Reserva na página
+
+- [ ] Grade de números, contagem, conflito e página com a gravação
+- [ ] `feat: cria painel com os cinquenta números`
+- [ ] `feat: trata número perdido na disputa`
+- [ ] `feat: grava o número no rotor`
+- [ ] `test: cobre reserva do início ao fim`
+
+### 10. Refinamento
+
+- [ ] Todos os estados, acessibilidade, desempenho, imagem de compartilhamento e revisão de textos
+- [ ] Revisão crítica do visual, mostrada com antes e depois
+- [ ] `fix(a11y): ...`
+- [ ] `perf: ...`
+- [ ] `feat: adiciona imagem de compartilhamento`
+
+### 11. Publicação
+
+- [ ] README com vídeo curto ou GIF da caixa abrindo e o desenho do calibre
+- [ ] Deploy e reserva de teste no endereço público
+- [ ] Relatório final: cada critério, a prova e o que ficou sem verificar
+- [ ] Roteiro de 5 minutos para o teste em celular real
+- [ ] `docs: escreve README com decisões e limites`
+- [ ] `chore: prepara versão 1.0.0`
+- [ ] Marca `v1.0.0`
+
+## Depende da Dryelle
+
+- [x] Ok do plano
+- [ ] Repositório vazio no GitHub, no fim da etapa 1
+- [ ] Docker aberto, na etapa 8 (estava fechado em 31/12/2026)
+- [ ] Banco na Neon e projeto na Vercel, na etapa 11
+- [ ] Teste em um celular simples, na etapa 11
+
+## Fora do escopo
+
+Pagamento, cadastro, envio de e-mail, painel administrativo, versão em inglês e realidade aumentada.
+
+Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincronizado com o balanço, desligado por padrão.
+
+## Conferido na preparação (31/12/2026)
+
+**Calibre.** Um script conferiu a tabela da seção 4: as quatro distâncias batem com a soma dos raios (maior diferença: 0,000031), as voltas por hora e os sentidos fecham, os ângulos de 10:08:42,5 são os esperados e o encaixe se mantém em mil instantes sorteados. Isso não substitui os testes da etapa 2.
+
+**Protótipo.** 168 a 170 desenhos por quadro no trecho das camadas, sem erro no console e sem rolagem horizontal nos dois tamanhos.
+
+**Versões no npm.** Astro 7.5.5, @astrojs/react 7.1.11, @astrojs/vercel 12.0.3, React 19.3.1, TypeScript 6.0.3, typescript-eslint 8.79.0 (aceita TypeScript abaixo de 6.1), ESLint 10.17.0, three 0.188.0, drizzle-orm 0.45.4, pg 8.23.1, Zod 4.6.7, Vitest 5.1.2, Playwright 1.66.1. Máquina: Node 24.19.0.
+
+## Pontos de atenção
+
+- **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
+- **Eixo de escape e balanço:** o eixo fica a 0,371 do centro do balanço, cujo raio é 0,5. Ele também não pode atravessar o nível do balanço, além do nível da roda do centro.
+- **Raio da roda de escape:** a especificação dá os 20 dentes, mas não o raio. Definir na etapa 2, deixando espaço para a âncora entre o escape e o balanço.
+- **Altura de 9,4 mm:** na escala em que a caixa tem 38 mm, o protótipo mede cerca de 9,0 mm do rotor ao vidro. Ajustar as alturas para o texto ser verdade.
+- **Teste de disputa e limite de tentativas:** 50 pedidos do mesmo endereço cairiam no limite de 10. O teste usa 50 visitantes em 50 endereços, e o limite tem teste próprio.
+- **Apagar o HMAC depois de 1 hora:** sem tarefa agendada, a limpeza acontece em toda leitura ou reserva. Sem nenhum acesso, o registro fica até o próximo. Registrar no README como limite conhecido.
+
+## Critérios de conclusão
+
+### Funcionalidade
+
+- [ ] O relógio marca a hora local da pessoa, com diferença menor que 1 segundo, e continua certo depois de a aba ficar escondida por 10 minutos.
+- [ ] De perto, nenhum dente atravessa outro, em 1×, 10× e 60×.
+- [ ] A rolagem funciona para frente, para trás, rápida e aos saltos, sem texto preso na tela.
+- [ ] Nenhuma etiqueta cobre texto, peça ou outra etiqueta nos sete tamanhos de tela pedidos na seção 3.
+- [ ] A reserva completa funciona no endereço público, da escolha ao número gravado.
+- [ ] O teste de disputa passa 20 vezes seguidas em um PostgreSQL de verdade.
+- [ ] Sem WebGL, a pessoa entende o relógio, usa o desenho do calibre e reserva.
+- [ ] Está claro que a marca é fictícia e que a reserva é uma demonstração.
+
+### Desempenho
+
+- [ ] Lighthouse no celular, no endereço público: desempenho 85+, acessibilidade 100, boas práticas 95+ e SEO 100.
+- [ ] A imagem do relógio aparece em até 2,5 s, e o 3D entra depois, sem salto nem piscada.
+- [ ] 60 quadros por segundo em computador comum e pelo menos 30 em celular simples. Abaixo disso, a versão com imagens entra sozinha.
+- [ ] No máximo 70 desenhos por quadro com a caixa aberta, com o número medido no relatório.
+
+### Qualidade visual
+
+- [ ] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou.
+- [ ] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor.
+- [ ] Ícone do site, título, descrição e imagem de compartilhamento próprios.
+
+### Responsividade
+
+- [ ] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%.
+
+### Acessibilidade (WCAG 2.2 AA)
+
+- [ ] Tudo funciona só com o teclado, com foco visível e ordem lógica.
+- [ ] Zero violação do axe em todas as telas e estados principais.
+- [ ] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor.
+- [ ] Mudanças importantes são anunciadas ao leitor de tela, e `prefers-reduced-motion` é respeitado.
+
+### Código e testes
+
+- [ ] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console.
+- [ ] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste.
+- [ ] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular.
+- [ ] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
+
+### Entrega
+
+- [ ] No ar na Vercel, com o fluxo principal testado no endereço público.
+- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
+- [ ] Nenhum segredo no histórico do Git.
+
+**Relatório final:** uma tabela com cada critério, a prova (comando, número ou captura) e o que ficou sem verificar. Só diga que está concluído se todos tiverem prova. O teste em celular real é meu: me passe um roteiro de 5 minutos.
