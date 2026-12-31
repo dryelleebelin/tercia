@@ -1,10 +1,10 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
 import type { DialId } from "@/domain/dial/dials";
 import { connect } from "../db/client";
 import { attempts, reservations } from "../db/schema";
 import { createReservation, listPieces, type Services } from "./api";
-import type { PiecesAnswer, ReservationView } from "./contract";
+import type { ErrorAnswer, PiecesAnswer, ReservationView } from "./contract";
 
 const ORIGIN = "https://tercia.test";
 const START = Date.parse("2026-12-31T13:00:00Z");
@@ -57,6 +57,61 @@ class Visitor {
     return (await response.json()) as PiecesAnswer;
   }
 }
+
+const count = (rows: readonly unknown[]) => rows.length;
+const byStatus = (status: "held" | "confirmed" | "expired" | "canceled") =>
+  db.select().from(reservations).where(eq(reservations.status, status));
+const statuses = (responses: readonly Response[]) =>
+  responses.map(({ status }) => status).sort((a, b) => a - b);
+
+describe("disputa", () => {
+  it("de 50 pedidos ao mesmo tempo para o mesmo número, um só recebe", async () => {
+    const visitors = Array.from({ length: 50 }, () => new Visitor());
+    const responses = await Promise.all(visitors.map((visitor) => visitor.hold(7)));
+    expect(statuses(responses)).toEqual([201, ...Array.from({ length: 49 }, () => 409)]);
+    expect(count(await byStatus("held"))).toBe(1);
+    expect(count(await db.select().from(reservations))).toBe(1);
+  });
+
+  it("quem perde recebe o aviso e a grade atualizada", async () => {
+    await new Visitor().holding(6);
+    await new Visitor().holding(7);
+    const response = await new Visitor().hold(7);
+    expect(response.status).toBe(409);
+    const answer = (await response.json()) as ErrorAnswer;
+    expect(answer).toEqual({
+      error: "taken",
+      message: "O 07 acabou de ser reservado.",
+      taken: [6, 7],
+    });
+  });
+
+  it("o banco recusa a segunda reserva ativa mesmo sem passar pela regra", async () => {
+    await new Visitor().holding(7);
+    const [first] = await db.select().from(reservations);
+    if (!first) throw new Error("Falta a reserva.");
+    const second = db.insert(reservations).values({
+      pieceId: first.pieceId,
+      code: "outro",
+      visitorHash: "outra pessoa",
+      status: "held",
+      createdAt: first.createdAt,
+      expiresAt: first.expiresAt,
+    });
+    await expect(second).rejects.toMatchObject({
+      cause: { code: "23505", constraint: "reservations_one_active_per_piece" },
+    });
+  });
+
+  it("quando o prazo vence, 20 pedidos juntos também só dão um número", async () => {
+    await new Visitor().holding(7);
+    time += 10 * MINUTE;
+    const visitors = Array.from({ length: 20 }, () => new Visitor());
+    const responses = await Promise.all(visitors.map((visitor) => visitor.hold(7)));
+    expect(statuses(responses)).toEqual([201, ...Array.from({ length: 19 }, () => 409)]);
+    expect([count(await byStatus("held")), count(await byStatus("expired"))]).toEqual([1, 1]);
+  });
+});
 
 describe("prazo", () => {
   it("aos 9 min 59 s o número está preso, e aos 10 min 00 s está livre", async () => {
