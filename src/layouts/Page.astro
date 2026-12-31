@@ -1,4 +1,5 @@
 ---
+import { DIAL_IDS, DIALS } from "@/domain/dial/dials";
 import "@/styles/global.css";
 
 interface Props {
@@ -7,15 +8,22 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+const themes = DIAL_IDS.map((id) => {
+  const { background, ink, seconds } = DIALS[id];
+  return `[data-dial="${id}"]{--dial:${background};--ink:${ink};--seconds:${seconds}}`;
+}).join("");
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-dial="salmao">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content={DIALS.salmao.background} />
+    <style is:inline set:html={themes}></style>
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>

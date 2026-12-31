@@ -59,9 +59,9 @@ function epicycloidLean(pitch: number, rolling: number, radius: number): number 
 /**
  * Perfil cicloidal, o dos relógios. Abaixo do raio primitivo, o flanco é uma reta para o centro.
  * Acima, é a epicicloide gerada por um círculo com metade do raio da vizinha. Esse par de curvas
- * rola uma sobre a outra sem se atravessar.
+ * rola uma sobre a outra sem se atravessar. `tipSteps` são os pontos da curva da ponta.
  */
-export function gearOutline(id: GearId): Point[] {
+export function gearOutline(id: GearId, tipSteps = TIP_STEPS): Point[] {
   const { teeth, module } = GEARS[id];
   const mate = MATES.get(id) ?? id;
   const shape = teeth > GEARS[mate].teeth ? WHEEL_TOOTH : PINION_TOOTH;
@@ -74,8 +74,8 @@ export function gearOutline(id: GearId): Point[] {
   while (half - epicycloidLean(pitch, rolling, tip) < land) tip -= module / 100;
 
   const flank = [polar(pitch - shape.dedendum * module, -half), polar(pitch, -half)];
-  for (let i = 1; i <= TIP_STEPS; i++) {
-    const radius = pitch + ((tip - pitch) * i) / TIP_STEPS;
+  for (let i = 1; i <= tipSteps; i++) {
+    const radius = pitch + ((tip - pitch) * i) / tipSteps;
     flank.push(polar(radius, -half + epicycloidLean(pitch, rolling, radius)));
   }
   const tooth = [...flank, ...flank.map(({ x, y }) => ({ x, y: -y })).reverse()];

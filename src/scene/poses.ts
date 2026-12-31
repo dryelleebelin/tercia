@@ -68,7 +68,7 @@ const KEYFRAMES: Record<Layout, readonly [Keyframe, ...Keyframe[]]> = {
     [0.13, 0.22, { ...TILT, x: -0.04, y: 0.42, halfWidth: 2.3, halfHeight: 4 }],
     [0.42, 0.55, { ...SIDE, x: 0.06, y: 0.375, halfWidth: 3.55, halfHeight: 6.1 }],
     [0.66, 0.76, { ...BACK, x: 0.03, y: 0.26, halfWidth: 3.45, halfHeight: 5.93 }],
-    [0.92, 1, { ...FACING, x: -0.03, y: 0.22, halfWidth: 2.55, halfHeight: 4.6 }],
+    [0.92, 1, { ...FACING, x: -0.03, y: 0.37, halfWidth: 2.6, halfHeight: 5.6 }],
   ]),
 };
 

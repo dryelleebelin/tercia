@@ -1,0 +1,273 @@
+---
+import { secondsOfDay } from "@/domain/calibre/time";
+import {
+  WHEELS,
+  balanceTurn,
+  caption,
+  escapement,
+  escapeTurn,
+  gearTurn,
+  gears,
+  leverTurn,
+  neighbors,
+} from "@/drawing/calibre";
+
+const { wheel, lever, balance } = escapement;
+/** A posição das rodas antes de o relógio da página assumir. */
+const still = secondsOfDay(new Date(2026, 11, 31, 10, 8, 42));
+const at = (part: { x: number; y: number }, turn: number) =>
+  `translate(${part.x} ${part.y}) rotate(${turn.toFixed(2)})`;
+---
+
+<section id="calibre" data-calibre>
+  <div class="text">
+    <h2>O calibre</h2>
+    <p>
+      É daqui que sai a hora desta página. Cada roda tem um número de dentes, e a conta entre elas
+      move os ponteiros.
+    </p>
+    <table>
+      <caption class="sr-only">Dentes e voltas por hora de cada roda</caption>
+      <thead>
+        <tr>
+          <th scope="col">Roda</th>
+          <th scope="col">Dentes</th>
+          <th scope="col">Voltas por hora</th>
+        </tr>
+      </thead>
+      <tbody>
+        {WHEELS.map(({ arbor, name, teeth, turns }) => (
+          <tr data-row={arbor}>
+            <th scope="row">
+              <button
+                type="button"
+                data-wheel={arbor}
+                data-near={neighbors(arbor).join(" ")}
+                data-caption={caption(arbor)}
+                aria-pressed="false"
+              >
+                {name}
+              </button>
+            </th>
+            <td>{teeth}</td>
+            <td>{turns}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <svg viewBox="-116 -138 236 280" role="img" aria-label="Desenho do mecanismo visto de cima">
+      <g class="escapement">
+        <g transform={at(balance, balanceTurn(still))} data-balance>
+          <circle r={balance.radius}></circle>
+          <circle r={balance.radius - 6.5}></circle>
+          <path d={`M${-balance.radius + 6.5} 0H${balance.radius - 6.5}`}></path>
+          <circle r={balance.roller}></circle>
+        </g>
+        <g transform={at(lever, leverTurn(still))} data-lever>
+          {lever.paths.map((path) => (
+            <path d={path} />
+          ))}
+          <circle r="2.2"></circle>
+        </g>
+      </g>
+      <g data-arbor="escape">
+        <path d={wheel.path} transform={at(wheel, escapeTurn(still))} data-escape></path>
+      </g>
+      {gears.map((gear) => (
+        <g data-arbor={gear.arbor}>
+          <g transform={at(gear, gearTurn(gear.id, still))} data-gear={gear.id}>
+            <path d={gear.path} />
+            {gear.wheel && <circle class="rim" r={gear.pitch * 0.84} />}
+          </g>
+          {gear.wheel && <circle class="pitch" cx={gear.x} cy={gear.y} r={gear.pitch} />}
+        </g>
+      ))}
+      {gears
+        .filter((gear) => gear.wheel && gear.arbor !== "hour")
+        .map(({ x, y }) => (
+          <path class="axis" d={`M${x - 5} ${y}h10M${x} ${y - 5}v10`} />
+        ))}
+      <path class="axis" d={`M${wheel.x - 5} ${wheel.y}h10M${wheel.x} ${wheel.y - 5}v10`}></path>
+    </svg>
+    <figcaption data-legend data-needs-js aria-live="polite">
+      Escolha uma roda para ver com quais ela engrena.
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { startCalibre } from "./calibre";
+
+  const root = document.querySelector<HTMLElement>("[data-calibre]");
+  if (root) startCalibre(root);
+</script>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(30px, 6vw, 110px);
+    align-items: center;
+    padding: clamp(70px, 9vw, 130px) clamp(18px, 3.2vw, 40px);
+  }
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: clamp(36px, 4.6vw, 74px);
+    font-stretch: 78%;
+    font-weight: 600;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+  }
+
+  .text > p {
+    max-width: 44ch;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 30px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    padding-bottom: 6px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  th + th,
+  td {
+    text-align: right;
+  }
+
+  tbody tr {
+    border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+
+  tbody th {
+    padding: 0;
+    font-weight: 500;
+  }
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  button:hover {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 5px;
+  }
+
+  tr[data-lit="near"] {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+
+  tr[data-lit="self"] {
+    background: var(--ink);
+    color: var(--dial);
+  }
+
+  tr[data-lit] :is(th, td) {
+    box-shadow: none;
+  }
+
+  tr > :first-child {
+    padding-left: 10px;
+  }
+
+  tr > :last-child {
+    padding-right: 10px;
+  }
+
+  figure {
+    min-width: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-height: min(820px, 88svh);
+    overflow: visible;
+    stroke: var(--ink);
+    stroke-width: 0.45;
+    fill: none;
+  }
+
+  .escapement {
+    stroke-width: 0.6;
+  }
+
+  [data-arbor] {
+    fill: color-mix(in srgb, var(--dial) 78%, transparent);
+    cursor: pointer;
+  }
+
+  [data-arbor] circle {
+    fill: none;
+    pointer-events: none;
+  }
+
+  .pitch {
+    stroke-width: 0.35;
+    stroke-dasharray: 5 1.4 1 1.4;
+  }
+
+  .axis {
+    pointer-events: none;
+    stroke-width: 0.45;
+  }
+
+  [data-arbor][data-lit="near"] {
+    fill: color-mix(in srgb, var(--ink) 26%, var(--dial));
+  }
+
+  [data-arbor][data-lit="self"] {
+    fill: var(--ink);
+  }
+
+  [data-arbor][data-lit="self"] circle {
+    stroke: var(--dial);
+  }
+
+  figcaption {
+    max-width: 60ch;
+    min-height: 4.4em;
+    margin: 20px auto 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (width < 900px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* O desenho vem antes da tabela, para as duas coisas caberem na tela ao tocar. */
+    .text {
+      display: contents;
+    }
+
+    table {
+      order: 3;
+      margin-top: 0;
+    }
+
+    figure {
+      order: 2;
+    }
+
+    h2,
+    .text > p {
+      margin-bottom: -20px;
+    }
+  }
+</style>

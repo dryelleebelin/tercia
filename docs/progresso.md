@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 5 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 6, cores, ficha e calibre em SVG.
+**Situação atual:** etapas 1 a 6 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 7, imagens e versão sem 3D.
 
 ## Portão de toda etapa
 
@@ -74,9 +74,10 @@ Uma etapa só termina com tudo isto:
 
 ### 6. Cores, ficha e calibre em SVG
 
-- [ ] `feat: troca a cor do mostrador e da página`
-- [ ] `feat: desenha o calibre em SVG`
-- [ ] `feat: mostra dentes e voltas de cada roda`
+- [x] `feat: troca a cor do mostrador e da página`
+- [x] `feat: desenha o calibre em SVG`
+- [x] `feat: mostra dentes e voltas de cada roda`
+- Cores e ficha lado a lado com a referência em `docs/comparacoes/etapa-6-computador.png`.
 
 ### 7. Imagens e versão sem 3D
 
@@ -153,6 +154,7 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **Tela baixa e larga** (celular deitado ou zoom de 200%): tem poses próprias, com o relógio ao lado do texto.
 - **Borrão do escape e do balanço:** entra a partir de 5×, e não só a 60×. A 10×, o balanço já faria 40 idas e voltas por segundo e piscaria.
 - **Botão "Reservar" e troca de cor no último momento:** entram nas etapas 9 e 6, quando tiverem função.
+- **Desenho do calibre:** além das cinco rodas da tabela, mostra a minutaria e a roda das horas, que movem o ponteiro das horas. A tabela ao lado traz os dados mesmo sem JavaScript.
 - **Dentes:** perfil cicloidal, com cruzamento de contornos testado em 400 instantes por par. O escape e a âncora também têm teste, ao longo de duas batidas.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
 - **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.

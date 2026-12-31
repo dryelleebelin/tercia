@@ -4,6 +4,7 @@ import { WatchClock, type Speed } from "@/domain/calibre/watch-clock";
 import { MOMENTS, momentAt, presence, snap, type MomentId } from "@/scene/moments";
 import type { WatchScene } from "@/scene/scene";
 import { createLabels } from "./labels";
+import { dial, paused } from "./state";
 
 /** Fração do caminho que a cena anda por segundo em direção à rolagem. */
 const DAMPING = 7;
@@ -35,7 +36,6 @@ export function startStory(root: HTMLElement): void {
   const labels = createLabels(stage);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let scene: WatchScene | undefined;
-  let paused = calm.matches;
   let progress = target();
   let current: MomentId | undefined;
   let frame = 0;
@@ -45,7 +45,7 @@ export function startStory(root: HTMLElement): void {
     const range = root.offsetHeight - stage.clientHeight;
     const scrolled = -root.getBoundingClientRect().top;
     const value = range > 0 ? Math.min(1, Math.max(0, scrolled / range)) : 0;
-    return paused ? snap(value) : value;
+    return paused.value ? snap(value) : value;
   }
 
   function step(now: number) {
@@ -53,7 +53,9 @@ export function startStory(root: HTMLElement): void {
     const elapsed = Math.min(0.05, (now - last) / 1000);
     last = now;
     const goal = target();
-    const next = paused ? goal : progress + (goal - progress) * Math.min(1, elapsed * DAMPING);
+    const next = paused.value
+      ? goal
+      : progress + (goal - progress) * Math.min(1, elapsed * DAMPING);
     progress = Math.abs(goal - next) < SETTLED ? goal : next;
     show();
     if (progress !== goal) follow();
@@ -89,8 +91,8 @@ export function startStory(root: HTMLElement): void {
       input.checked = Number(input.value) === clock.speed;
     }
     localButton.hidden = clock.isLocal;
-    speeds.hidden = paused;
-    pausedNote.hidden = !paused || !clock.isLocal;
+    speeds.hidden = paused.value;
+    pausedNote.hidden = !paused.value || !clock.isLocal;
     labels.refresh();
   }
 
@@ -102,12 +104,11 @@ export function startStory(root: HTMLElement): void {
     scene?.setTime(() => clock.read());
   }
 
-  function setPaused(value: boolean) {
-    paused = value;
-    document.documentElement.dataset.motion = paused ? "paused" : "running";
-    pauseLabel.textContent = paused ? "Retomar movimento" : "Pausar movimento";
-    clock.setPaused(paused);
-    scene?.setPaused(paused);
+  function showPaused(value: boolean) {
+    document.documentElement.dataset.motion = value ? "paused" : "running";
+    pauseLabel.textContent = value ? "Retomar movimento" : "Pausar movimento";
+    clock.setPaused(value);
+    scene?.setPaused(value);
     showTime();
     follow();
   }
@@ -123,8 +124,8 @@ export function startStory(root: HTMLElement): void {
     follow();
   });
 
-  pauseButton.addEventListener("click", () => setPaused(!paused));
-  calm.addEventListener("change", () => setPaused(calm.matches));
+  pauseButton.addEventListener("click", () => paused.set(!paused.value));
+  calm.addEventListener("change", () => paused.set(calm.matches));
   speeds.addEventListener("change", (event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
     clock.setSpeed(Number(event.target.value) as Speed);
@@ -134,7 +135,7 @@ export function startStory(root: HTMLElement): void {
   localButton.addEventListener("click", () => {
     returnToLocal();
     // O botão some. O foco vai para o controle que faz sentido, em vez de se perder.
-    if (paused) pauseButton.focus();
+    if (paused.value) pauseButton.focus();
     else speeds.querySelector<HTMLInputElement>("input:checked")?.focus();
     follow();
   });
@@ -146,14 +147,14 @@ export function startStory(root: HTMLElement): void {
     });
   }
 
-  setPaused(paused);
+  paused.subscribe(showPaused);
   show();
   afterFirstPaint(async () => {
     const { createWatchScene } = await import("@/scene/scene");
     scene = createWatchScene(canvas);
-    scene.setDial("salmao");
+    dial.subscribe((id) => scene?.setDial(id));
     scene.setTime(() => clock.read());
-    scene.setPaused(paused);
+    scene.setPaused(paused.value);
     scene.resize(canvas.clientWidth, canvas.clientHeight);
     scene.setProgress(progress);
     await scene.drawn;
