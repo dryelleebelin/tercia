@@ -10,6 +10,8 @@ export interface Shot {
   readonly dial: DialId;
   /** Segundos desde a meia-noite. */
   readonly seconds: number;
+  /** Sem o fundo do mostrador, para a foto servir em cima da página. */
+  readonly transparent?: boolean;
 }
 
 declare global {
@@ -21,12 +23,13 @@ declare global {
 const canvas = document.querySelector("canvas");
 if (!canvas) throw new Error("O palco precisa de um canvas.");
 
-const scene = createWatchScene(canvas);
+const overscan = Number(new URLSearchParams(location.search).get("overscan"));
+const scene = createWatchScene(canvas, { overscan });
 scene.setPaused(true);
 
-window.pose = async ({ progress, dial, seconds }) => {
-  document.body.style.background = DIALS[dial].background;
-  scene.resize(innerWidth, innerHeight);
+window.pose = async ({ progress, dial, seconds, transparent = false }) => {
+  document.body.style.background = transparent ? "none" : DIALS[dial].background;
+  scene.resize(innerWidth - 2 * overscan, innerHeight - 2 * overscan);
   scene.setTime(() => seconds);
   scene.setDial(dial);
   scene.setProgress(progress);

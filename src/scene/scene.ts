@@ -45,7 +45,17 @@ export interface WatchScene {
   dispose(): void;
 }
 
-export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
+interface SceneOptions {
+  /** Pixels a mais em cada lado, sem mudar o enquadramento. Serve para fotografar a peça inteira. */
+  readonly overscan?: number;
+  /** Recebe o instante de cada quadro desenhado em seguida, e o fim de cada sequência. */
+  readonly onFrame?: (now: number | undefined) => void;
+}
+
+export function createWatchScene(
+  canvas: HTMLCanvasElement,
+  { overscan = 0, onFrame }: SceneOptions = {},
+): WatchScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.toneMapping = NeutralToneMapping;
@@ -125,6 +135,8 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
     // O navegador só mostra o que foi desenhado depois deste quadro.
     requestAnimationFrame(() => reportDrawn());
     if (!paused || tinting) schedule();
+    // Só vale medir a fluidez enquanto um quadro puxa o outro.
+    onFrame?.(frame !== 0 && !paused ? now : undefined);
   }
 
   /** O rotor pende para o lado do cursor. Sem cursor, balança devagar. */
@@ -180,8 +192,12 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
     },
     resize(width, height) {
       size = { width: Math.max(1, width), height: Math.max(1, height) };
-      renderer.setSize(size.width, size.height, false);
+      const [fullWidth, fullHeight] = [size.width + 2 * overscan, size.height + 2 * overscan];
+      renderer.setSize(fullWidth, fullHeight, false);
       camera.aspect = size.width / size.height;
+      if (overscan > 0) {
+        camera.setViewOffset(size.width, size.height, -overscan, -overscan, fullWidth, fullHeight);
+      }
       camera.updateProjectionMatrix();
       change();
     },

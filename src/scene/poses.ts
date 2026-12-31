@@ -91,7 +91,7 @@ type Moment = readonly [from: number, to: number, pose: Pose];
  * disposição própria: em cima do texto não sobraria altura para o relógio, e ele vai para o lado.
  */
 export function layoutFor(width: number, height: number): Layout {
-  if (width < height) return "tall";
+  if (width <= height) return "tall";
   if (height < 600) return "short";
   return width < 820 ? "tall" : "wide";
 }

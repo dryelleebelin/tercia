@@ -1,0 +1,66 @@
+{
+  "wide": {
+    "abertura": {
+      "left": -1.9947,
+      "top": -4.88,
+      "width": 4.3962,
+      "height": 9.1124
+    },
+    "mostrador": {
+      "left": -2.0103,
+      "top": -3.6375,
+      "width": 4.5114,
+      "height": 7.5
+    },
+    "camadas": {
+      "left": -4.148,
+      "top": -2.6158,
+      "width": 7.2717,
+      "height": 5.437
+    },
+    "balanco": {
+      "left": -3.7766,
+      "top": -2.634,
+      "width": 7.2919,
+      "height": 5.4408
+    },
+    "cores": {
+      "left": -1.9695,
+      "top": -4.3937,
+      "width": 4.3537,
+      "height": 8.9789
+    }
+  },
+  "tall": {
+    "abertura": {
+      "left": -1.9557,
+      "top": -4.0539,
+      "width": 4.2274,
+      "height": 7.5176
+    },
+    "mostrador": {
+      "left": -1.9485,
+      "top": -4.017,
+      "width": 4.2259,
+      "height": 7.5251
+    },
+    "camadas": {
+      "left": -3.4665,
+      "top": -2.5591,
+      "width": 6.2262,
+      "height": 5.4667
+    },
+    "balanco": {
+      "left": -3.2805,
+      "top": -2.6943,
+      "width": 6.258,
+      "height": 5.5352
+    },
+    "cores": {
+      "left": -1.9801,
+      "top": -3.9,
+      "width": 4.296,
+      "height": 7.588
+    }
+  }
+}
