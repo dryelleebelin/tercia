@@ -5,7 +5,7 @@ import {
   escapeWheelAngle,
   gearAngle,
   handAngles,
-  leverSide,
+  leverAngle,
 } from "./angles";
 import { ARBORS, BALANCE, ESCAPEMENT, GEARS, type ArborId, type GearId } from "./calibre";
 
@@ -91,20 +91,30 @@ describe("batida", () => {
     }
   });
 
-  it("o balanço cruza o centro a cada batida e troca de lado", () => {
+  it("o balanço cruza o centro uma vez por batida, enquanto a âncora troca de lado", () => {
     for (let n = 0; n < 16; n++) {
-      expect(balanceAngle(n * beat)).toBeCloseTo(0, 9);
-      const swing = balanceAngle((n + 0.5) * beat);
-      expect(swing).toBeCloseTo((n % 2 === 0 ? 1 : -1) * BALANCE.amplitude, 9);
+      const samples = Array.from({ length: 1000 }, (_, i) => (n + (i + 0.5) / 1000) * beat);
+      const crossings = samples.filter(
+        (t) => Math.sign(balanceAngle(t)) !== Math.sign(balanceAngle(t + beat / 1000)),
+      );
+      expect(crossings).toHaveLength(1);
+      expect(Math.abs(leverAngle(crossings[0] ?? 0))).toBeLessThan(ESCAPEMENT.lift);
+    }
+  });
+
+  it("o balanço faz quatro oscilações por segundo, com a amplitude do calibre", () => {
+    const samples = Array.from({ length: 4000 }, (_, i) => i / 4000);
+    expect(Math.max(...samples.map(balanceAngle))).toBeCloseTo(BALANCE.amplitude, 4);
+    for (const t of samples.slice(0, 50)) {
+      expect(balanceAngle(t + 0.25)).toBeCloseTo(balanceAngle(t), 9);
     }
   });
 
   it("a âncora troca de lado a cada batida", () => {
-    expect(leverSide(0)).toBe(1);
-    expect(leverSide(beat)).toBe(-1);
-    expect(leverSide(2 * beat)).toBe(1);
-    const middle = leverSide(beat * 0.9);
-    expect(Math.abs(middle)).toBeLessThan(1);
+    const rest = leverAngle(0);
+    expect(Math.abs(rest)).toBeCloseTo(ESCAPEMENT.lift, 12);
+    expect(leverAngle(beat)).toBeCloseTo(-rest, 12);
+    expect(leverAngle(2 * beat)).toBeCloseTo(rest, 12);
   });
 
   it("um dente do escape descansa ora num braço da âncora, ora no outro", () => {

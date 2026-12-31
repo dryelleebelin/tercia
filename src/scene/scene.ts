@@ -18,6 +18,12 @@ import { buildWatch } from "./watch";
 const MAX_PIXEL_RATIO = 1.75;
 /** Direção do sol, a partir do relógio. */
 const SUN = { x: -3, y: 5, z: 8 } as const;
+/**
+ * Luz de contorno, só com a caixa aberta. Fica atrás e de lado, no ponto que as chapas viradas de
+ * lado refletem para a câmera. Sem ela, a platina e o rotor saem quase pretos.
+ */
+const KICKER = { x: 8.9, y: 2, z: -4.4 } as const;
+const KICKER_INTENSITY = 1.1;
 
 export interface WatchScene {
   /** Avanço da história, de 0 a 1. */
@@ -49,7 +55,8 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
   const tints = createTints(materials);
   const watch = buildWatch(materials);
   const sun = createSun();
-  scene.add(watch.root, sun, sun.target);
+  const kicker = new DirectionalLight("#ffffff", 0);
+  scene.add(watch.root, sun, sun.target, kicker, kicker.target);
 
   let size = { width: 1, height: 1 };
   let target = 0;
@@ -68,13 +75,16 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
     const pose = poseAt(progress, layout);
     const distance = cameraDistance(pose, aspect);
     const halfHeight = distance * Math.tan((FOV * Math.PI) / 360);
-    watch.setLayout(layout);
+    watch.setSeparation(pose.separation, pose.turn, layout);
     const { root } = watch;
     root.position.set(pose.x * halfHeight * aspect, pose.y * halfHeight, 0);
     root.rotation.set(pose.pitch + pointer.y * 0.12, pose.yaw + pointer.x * 0.16, pose.roll);
     camera.position.z = distance;
     sun.target.position.copy(root.position);
     sun.position.copy(root.position).add(SUN);
+    kicker.position.set(KICKER.x * (2 * pose.turn - 1), KICKER.y, KICKER.z).add(root.position);
+    kicker.target.position.copy(root.position);
+    kicker.intensity = KICKER_INTENSITY * pose.separation;
   }
 
   function draw(now: number) {
@@ -149,9 +159,11 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
         if (object instanceof Mesh) object.geometry.dispose();
         if (object instanceof InstancedMesh) object.dispose();
       });
+      materials.stripedSteel.map?.dispose();
       for (const material of Object.values(materials)) material.dispose();
       environment.dispose();
       sun.dispose();
+      kicker.dispose();
       renderer.dispose();
     },
   };
