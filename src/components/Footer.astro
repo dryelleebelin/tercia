@@ -1,0 +1,54 @@
+<footer>
+  <p class="origin">
+    Tércia é a sexagésima parte de um segundo: a divisão que vem depois do minuto e do segundo.
+  </p>
+  <div>
+    <p>
+      Marca fictícia, criada como projeto de portfólio. O relógio não existe, e não há venda nem
+      pagamento.
+    </p>
+    <p>
+      Feito com <a href="https://threejs.org">Three.js</a> e a fonte{" "}
+      <a href="https://fonts.google.com/specimen/Saira">Saira</a>, da Omnibus-Type. Para ver como um
+      relógio mecânico funciona por dentro, leia{" "}
+      <a href="https://ciechanow.ski/mechanical-watch/">o artigo de Bartosz Ciechanowski</a>.
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    display: grid;
+    gap: clamp(50px, 7vw, 90px);
+    padding: clamp(70px, 9vw, 120px) clamp(18px, 3.2vw, 40px) 40px;
+    background: var(--ink);
+    color: var(--dial);
+  }
+
+  .origin {
+    max-width: 22ch;
+    font-size: clamp(30px, 4.6vw, 74px);
+    font-stretch: 78%;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 52ch));
+    gap: 20px clamp(30px, 6vw, 110px);
+  }
+
+  a {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  @media (width < 820px) {
+    div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

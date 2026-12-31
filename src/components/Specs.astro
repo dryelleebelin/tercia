@@ -1,0 +1,51 @@
+---
+const FACTS = [
+  ["38", "milímetros de diâmetro"],
+  ["9,4", "milímetros de altura"],
+  ["70", "horas de reserva de corda"],
+  ["100", "metros de resistência à água"],
+] as const;
+---
+
+<section aria-label="Ficha técnica">
+  <ul>
+    {FACTS.map(([value, unit]) => (
+      <li>
+        <strong>{value}</strong>
+        {unit}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    padding: clamp(70px, 9vw, 120px) clamp(18px, 3.2vw, 40px);
+    background: var(--ink);
+    color: var(--dial);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 50px 30px;
+    padding: 0;
+    list-style: none;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 0.12em;
+    font-size: clamp(56px, 8.4vw, 150px);
+    font-stretch: 112%;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  @media (width < 820px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
