@@ -13,9 +13,15 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DIALS, type DialId } from "@/domain/dial/dials";
 import { createMaterials, createTints } from "./materials";
 import { FOV, cameraDistance, layoutFor, poseAt } from "./poses";
+import { ROTOR_SWAY } from "./projection";
 import { buildWatch } from "./watch";
 
 const MAX_PIXEL_RATIO = 1.75;
+/**
+ * Quantas vezes mais rápido que o normal o tempo precisa correr para o escape e o balanço virarem
+ * borrão. A 10×, o balanço já faz 40 idas e voltas por segundo, e a tela mostraria só saltos.
+ */
+const BLUR_RATE = 5;
 /** Direção do sol, a partir do relógio. */
 const SUN = { x: -3, y: 5, z: 8 } as const;
 /**
@@ -23,10 +29,12 @@ const SUN = { x: -3, y: 5, z: 8 } as const;
  * lado refletem para a câmera. Sem ela, a platina e o rotor saem quase pretos.
  */
 const KICKER = { x: 8.9, y: 2, z: -4.4 } as const;
-const KICKER_INTENSITY = 1.1;
+const KICKER_INTENSITY = 0.08;
 
 export interface WatchScene {
-  /** Avanço da história, de 0 a 1. */
+  /** Cumprida quando o primeiro quadro já está na tela. */
+  readonly drawn: Promise<void>;
+  /** Avanço da história, de 0 a 1. Quem chama já entrega o valor amortecido. */
   setProgress(progress: number): void;
   setDial(dial: DialId): void;
   /** Recebe o relógio que a cena consulta a cada quadro, em segundos desde a meia-noite. */
@@ -59,7 +67,6 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
   scene.add(watch.root, sun, sun.target, kicker, kicker.target);
 
   let size = { width: 1, height: 1 };
-  let target = 0;
   let progress = 0;
   let paused = false;
   let onScreen = true;
@@ -67,7 +74,14 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
   let last = 0;
   let frame = 0;
   let readSeconds = () => 0;
+  let shown = 0;
+  let rotor = 0;
   const pointer = { x: 0, y: 0 };
+  let hasPointer = false;
+  let reportDrawn = () => {};
+  const drawn = new Promise<void>((resolve) => {
+    reportDrawn = resolve;
+  });
 
   function place() {
     const aspect = size.width / size.height;
@@ -78,7 +92,13 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
     watch.setSeparation(pose.separation, pose.turn, layout);
     const { root } = watch;
     root.position.set(pose.x * halfHeight * aspect, pose.y * halfHeight, 0);
-    root.rotation.set(pose.pitch + pointer.y * 0.12, pose.yaw + pointer.x * 0.16, pose.roll);
+    // Com a caixa aberta, o relógio fica firme: as etiquetas apontam para as peças.
+    const loose = 1 - pose.separation;
+    root.rotation.set(
+      pose.pitch + pointer.y * 0.12 * loose,
+      pose.yaw + pointer.x * 0.16 * loose,
+      pose.roll,
+    );
     camera.position.z = distance;
     sun.target.position.copy(root.position);
     sun.position.copy(root.position).add(SUN);
@@ -89,15 +109,29 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
 
   function draw(now: number) {
     frame = 0;
-    const elapsed = Math.min(0.05, (now - last) / 1000);
+    const since = (now - last) / 1000;
+    const elapsed = Math.min(0.05, since);
     last = now;
-    progress = paused ? target : approach(progress, target, elapsed * 7);
     const tinting = tints.step(paused ? 1 : Math.min(1, elapsed * 6));
     stale = false;
     place();
-    watch.setTime(readSeconds());
+    const seconds = readSeconds();
+    watch.setBlurred(!paused && Math.abs(seconds - shown) / since > BLUR_RATE);
+    watch.setTime(seconds);
+    shown = seconds;
+    rotor += (rotorTarget(now) - rotor) * (paused ? 1 : elapsed * 1.8);
+    watch.setRotor(rotor);
     renderer.render(scene, camera);
+    // O navegador só mostra o que foi desenhado depois deste quadro.
+    requestAnimationFrame(() => reportDrawn());
     if (!paused || tinting) schedule();
+  }
+
+  /** O rotor pende para o lado do cursor. Sem cursor, balança devagar. */
+  function rotorTarget(now: number): number {
+    if (paused) return 0;
+    if (hasPointer) return pointer.x * 2 * ROTOR_SWAY;
+    return Math.sin(now / 1900) * ROTOR_SWAY * 0.7;
   }
 
   function schedule() {
@@ -112,6 +146,7 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
 
   function onPointerMove(event: PointerEvent) {
     if (paused || event.pointerType === "touch") return;
+    hasPointer = true;
     pointer.x = event.clientX / innerWidth - 0.5;
     pointer.y = event.clientY / innerHeight - 0.5;
   }
@@ -125,8 +160,9 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
   addEventListener("pointermove", onPointerMove, { passive: true });
 
   return {
+    drawn,
     setProgress(value) {
-      target = Math.min(1, Math.max(0, value));
+      progress = Math.min(1, Math.max(0, value));
       change();
     },
     setDial(dial) {
@@ -167,11 +203,6 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
       renderer.dispose();
     },
   };
-}
-
-function approach(from: number, to: number, amount: number): number {
-  const next = from + (to - from) * Math.min(1, amount);
-  return Math.abs(to - next) < 1e-5 ? to : next;
 }
 
 function createEnvironment(renderer: WebGLRenderer) {

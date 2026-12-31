@@ -1,5 +1,5 @@
 ---
-import WatchCanvas from "@/components/WatchCanvas.astro";
+import Story from "@/components/Story.astro";
 import Page from "@/layouts/Page.astro";
 ---
 
@@ -8,13 +8,7 @@ import Page from "@/layouts/Page.astro";
   description="Relógio mecânico de uma marca fictícia, com o mecanismo calculado dente a dente."
 >
   <main>
-    <section class="opening">
-      <WatchCanvas />
-      <div class="text">
-        <p>Relógio automático de 38 mm.</p>
-        <h1>Tércia</h1>
-      </div>
-    </section>
+    <Story />
   </main>
   <footer>
     <p>Marca fictícia, criada como projeto de portfólio. Não há venda nem pagamento.</p>
@@ -22,37 +16,8 @@ import Page from "@/layouts/Page.astro";
 </Page>
 
 <style>
-  .opening {
-    position: relative;
-    height: 100vh;
-    height: 100svh;
-    min-height: 480px;
-    overflow: hidden;
-  }
-
-  .text {
-    position: absolute;
-    left: clamp(12px, 2.5vw, 32px);
-    bottom: 20px;
-    pointer-events: none;
-  }
-
-  p {
-    max-width: 23ch;
-    padding-left: 8px;
-    font-size: 20px;
-  }
-
-  h1 {
-    margin-top: 0.14em;
-    font-size: clamp(70px, 14.4vw, 270px);
-    font-stretch: 125%;
-    font-weight: 300;
-    line-height: 0.78;
-    letter-spacing: -0.065em;
-  }
-
   footer {
+    position: relative;
     padding: 40px clamp(18px, 3.2vw, 40px);
     background: var(--ink);
     color: var(--dial);
@@ -60,21 +25,5 @@ import Page from "@/layouts/Page.astro";
 
   footer p {
     max-width: 60ch;
-    padding: 0;
-    font-size: 18px;
-  }
-
-  @media (width < 820px), (orientation: portrait) {
-    .text {
-      bottom: 26px;
-    }
-
-    p {
-      font-size: 17px;
-    }
-
-    h1 {
-      font-size: 25vw;
-    }
   }
 </style>
