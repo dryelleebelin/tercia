@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1, 2 e 3 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 4, mecanismo.
+**Situação atual:** etapas 1 a 4 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 5, história da página.
 
 ## Portão de toda etapa
 
@@ -53,12 +53,13 @@ Uma etapa só termina com tudo isto:
 
 ### 4. Mecanismo
 
-- [ ] Rodas, pinhões, âncora, balanço, platina e rotor, com a separação das camadas
-- [ ] Portão extra: mostrar de perto dois pares engrenados, em três instantes
-- [ ] `feat: gera rodas dentadas a partir do calibre`
-- [ ] `feat: monta balanço, platina e rotor`
-- [ ] `feat: separa o mecanismo em camadas`
-- [ ] `perf: junta geometrias do mesmo material`
+- [x] Rodas, pinhões, âncora, balanço, platina e rotor, com a separação das camadas
+- [x] Portão extra: mostrar de perto dois pares engrenados, em três instantes
+- [x] `feat: gera rodas dentadas a partir do calibre`
+- [x] `feat: monta balanço, platina e rotor`
+- [x] `feat: separa o mecanismo em camadas`
+- [x] `perf: junta geometrias do mesmo material`
+- Pares de perto em `docs/comparacoes/etapa-4-engrenagens.png` e camadas lado a lado com a referência em `etapa-4-camadas.png`.
 
 ### 5. História da página
 
@@ -144,13 +145,15 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **Luz do aço:** testei uma iluminação de estúdio própria e descartei, porque o aço perdia as transições da referência. Ficou o `RoomEnvironment`, como no protótipo.
 - **Avisos no console do Firefox:** dois, ambos de dentro do three 0.188 (níveis do cubo de ambiente e filtro da sombra). São avisos do navegador sobre desempenho, sem efeito na imagem. O teste libera só essas duas mensagens. Conferir na etapa 10 se uma versão nova resolve.
 - **Tempo para abrir a cena:** cerca de 0,5 s com placa de vídeo e 2,5 s por software, medidos nesta máquina.
-- **Desenhos por quadro com a caixa fechada:** 19, já com o mapa de sombra.
+- **Desenhos por quadro:** 19 com a caixa fechada e 44 com ela aberta, já com o mapa de sombra. O protótipo faz 168. O limite de 70 está em `src/scene/watch.test.ts`.
+- **Separação das camadas:** a caixa corre para trás na vista de frente e para a frente na vista de costas. No protótipo ela encobria metade das rodas e o balanço.
+- **Dentes:** perfil cicloidal, com cruzamento de contornos testado em 400 instantes por par. O escape e a âncora também têm teste, ao longo de duas batidas.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
 - **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.
 - **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
 - **Eixo de escape e balanço:** o eixo fica a 0,371 do centro do balanço, cujo raio é 0,5. Ele também não pode atravessar o nível do balanço, além do nível da roda do centro.
 - **Raio da roda de escape:** definido em 0,18, com a âncora a 0,211 do escape e 0,160 do balanço. Os níveis de cada par estão em `src/domain/calibre/calibre.ts`.
-- **Altura de 9,4 mm:** na escala em que a caixa tem 38 mm, o protótipo mede cerca de 9,0 mm do rotor ao vidro. Ajustar as alturas para o texto ser verdade.
+- **Altura de 9,4 mm:** medida nas geometrias, do topo do vidro ao fundo do rotor, em `src/scene/layers.test.ts`.
 - **Teste de disputa e limite de tentativas:** 50 pedidos do mesmo endereço cairiam no limite de 10. O teste usa 50 visitantes em 50 endereços, e o limite tem teste próprio.
 - **Apagar o HMAC depois de 1 hora:** sem tarefa agendada, a limpeza acontece em toda leitura ou reserva. Sem nenhum acesso, o registro fica até o próximo. Registrar no README como limite conhecido.
 
