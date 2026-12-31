@@ -1,15 +1,42 @@
 import {
   Color,
+  DataTexture,
   DoubleSide,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoBlending,
+  RepeatWrapping,
+  SRGBColorSpace,
   ShadowMaterial,
 } from "three";
 import type { Dial } from "@/domain/dial/dials";
 
 export type Materials = ReturnType<typeof createMaterials>;
+
+/** Listras polidas de Genebra: faixas que clareiam no meio. Repetem a cada unidade da textura. */
+function stripes(): DataTexture {
+  const width = 64;
+  const pixels = new Uint8Array(width * 4);
+  for (let i = 0; i < width; i++) {
+    const t = (i + 0.5) / width;
+    const light = 119 + 136 * (1 - Math.abs(2 * t - 1));
+    pixels.set([light, light, light, 255], i * 4);
+  }
+  const texture = new DataTexture(pixels, width, 1);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
+  // As coordenadas da chapa são as da cena.
+  texture.repeat.set(4.8, 1);
+  texture.needsUpdate = true;
+  return texture;
+}
 
 export function createMaterials() {
   return {
@@ -20,6 +47,15 @@ export function createMaterials() {
       clearcoat: 0.4,
     }),
     brushedSteel: new MeshStandardMaterial({ color: "#c9ccd1", metalness: 1, roughness: 0.42 }),
+    brass: new MeshStandardMaterial({ color: "#e6b25a", metalness: 1, roughness: 0.28 }),
+    blueSteel: new MeshStandardMaterial({ color: "#1c3fc4", metalness: 0.9, roughness: 0.25 }),
+    ruby: new MeshPhysicalMaterial({ color: "#e0134f", roughness: 0.1, clearcoat: 1 }),
+    stripedSteel: new MeshStandardMaterial({
+      color: "#cfd3da",
+      metalness: 1,
+      roughness: 0.34,
+      map: stripes(),
+    }),
     leather: new MeshStandardMaterial({ roughness: 0.75 }),
     thread: new MeshStandardMaterial({ roughness: 0.9 }),
     ink: new MeshStandardMaterial({ metalness: 0.7, roughness: 0.3 }),

@@ -19,9 +19,9 @@ export const DIAL_RADIUS = 1.72;
 export function caseMiddle(): BufferGeometry {
   const body = turned(
     [
-      [1.73, -0.4],
-      [1.9, -0.4],
-      [2.02, -0.28],
+      [1.73, -0.47],
+      [1.86, -0.47],
+      [2.0, -0.32],
       [CASE_RADIUS, -0.16],
       [CASE_RADIUS, 0.12],
       [1.99, 0.24],
@@ -49,7 +49,7 @@ function lug(sideX: number, sideY: number): BufferGeometry {
     [1.98, -0.32],
     [1.5, -0.34],
   ]);
-  const solid = softened(plate(profile, 0.3, 0, 0.03));
+  const solid = softened(plate(profile, 0.3, 0, 0.03), 20);
   // O perfil nasce em (y, z) e a espessura vira a largura, em x.
   solid.rotateZ(Math.PI / 2).rotateY(Math.PI / 2);
   // Agora: x é a espessura, y é o comprimento e z é a altura.
@@ -99,15 +99,15 @@ export function crown(): BufferGeometry {
 export function crystal(): BufferGeometry {
   return turned(
     [
-      [0, 0.12],
-      [0.7, 0.115],
-      [1.3, 0.09],
+      [0, 0.19],
+      [0.7, 0.175],
+      [1.3, 0.12],
       [1.68, 0.045],
       [1.7, 0],
       [1.62, 0],
-      [1.25, 0.035],
-      [0.7, 0.06],
-      [0, 0.065],
+      [1.25, 0.065],
+      [0.7, 0.12],
+      [0, 0.135],
     ],
     0.05,
     96,
@@ -150,20 +150,18 @@ class StrapPath {
   }
 }
 
-/** As duas metades. Cada uma tem a face de cima levemente almofadada. */
+/** Metade de cima, com a face levemente almofadada. A de baixo é a mesma, girada. */
 export function strap(bend: number): BufferGeometry {
   const path = new StrapPath(bend);
   const steps = 56;
-  const half = () =>
-    loft(
-      Array.from({ length: steps + 1 }, (_, step) => {
-        const distance = (step / steps) * path.length;
-        return strapSection(path.halfWidth(distance)).map(([across, up]) =>
-          path.at(distance, across, up),
-        );
-      }),
-    );
-  return merge([half(), half().rotateZ(Math.PI)]);
+  return loft(
+    Array.from({ length: steps + 1 }, (_, step) => {
+      const distance = (step / steps) * path.length;
+      return strapSection(path.halfWidth(distance)).map(([across, up]) =>
+        path.at(distance, across, up),
+      );
+    }),
+  );
 }
 
 function strapSection(width: number): Pair[] {
@@ -183,13 +181,13 @@ function strapSection(width: number): Pair[] {
   return [...upper, ...lower];
 }
 
-/** Costura nas duas bordas de cada metade. */
+/** Costura nas duas bordas de uma metade. */
 export function stitches(bend: number): BufferGeometry {
   const path = new StrapPath(bend);
   const pitch = 0.105;
   const start = 0.3;
   const count = Math.floor((path.length - start) / pitch);
-  const half = () =>
+  return merge(
     Array.from({ length: count }, (_, i) => {
       const distance = start + i * pitch;
       const across = path.halfWidth(distance) - 0.105;
@@ -198,6 +196,6 @@ export function stitches(bend: number): BufferGeometry {
           .rotateX(-path.angle(distance))
           .translate(...path.at(distance, x, STRAP.thickness / 2 - 0.022)),
       );
-    }).flat();
-  return merge([...half(), ...half().map((stitch) => stitch.rotateZ(Math.PI))]);
+    }).flat(),
+  );
 }
