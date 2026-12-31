@@ -55,6 +55,7 @@ export function buildWatch(materials: Materials): Watch {
   layer(Z.crystal).add(new Mesh(crystal(), materials.crystal));
 
   const dial = new Mesh(new CircleGeometry(DIAL_RADIUS, 128), materials.dial);
+  dial.receiveShadow = true;
   layer(Z.dial).add(
     dial,
     new Mesh(dialBack(), materials.brushedSteel),
@@ -64,9 +65,9 @@ export function buildWatch(materials: Materials): Watch {
   );
 
   const hands = layer(Z.hands);
-  const hour = raised(hand(0.92, 0.056, 0.105, 0.03), materials.ink, -0.015);
-  const minute = raised(hand(1.4, 0.043, 0.09, 0.03), materials.ink, 0.03);
-  const seconds = raised(hand(0.36, 0.014, 0.045, 0.02), materials.seconds, -0.07);
+  const hour = castsShadow(hand(0.92, 0.056, 0.105, 0.03), materials.ink, -0.015);
+  const minute = castsShadow(hand(1.4, 0.043, 0.09, 0.03), materials.ink, 0.03);
+  const seconds = castsShadow(hand(0.36, 0.014, 0.045, 0.02), materials.seconds, -0.07);
   seconds.position.x = ARBORS.seconds.position.x;
   seconds.position.y = ARBORS.seconds.position.y;
   hands.add(
@@ -98,9 +99,10 @@ function strapFor(layout: Layout, materials: Materials): Group {
   );
 }
 
-function raised(geometry: BufferGeometry, material: Material, z: number): Mesh {
+function castsShadow(geometry: BufferGeometry, material: Material, z: number): Mesh {
   const mesh = new Mesh(geometry, material);
   mesh.position.z = z;
+  mesh.castShadow = true;
   return mesh;
 }
 

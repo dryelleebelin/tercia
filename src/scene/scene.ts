@@ -3,6 +3,7 @@ import {
   InstancedMesh,
   Mesh,
   NeutralToneMapping,
+  PCFShadowMap,
   PMREMGenerator,
   PerspectiveCamera,
   Scene,
@@ -35,6 +36,8 @@ export function createWatchScene(canvas: HTMLCanvasElement): WatchScene {
   renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
@@ -171,5 +174,18 @@ function createEnvironment(renderer: WebGLRenderer) {
 
 function createSun(): DirectionalLight {
   const sun = new DirectionalLight("#ffffff", 2.2);
+  sun.castShadow = true;
+  const { shadow } = sun;
+  shadow.mapSize.set(1024, 1024);
+  shadow.radius = 4;
+  shadow.bias = -0.0005;
+  Object.assign(shadow.camera, {
+    left: -1.9,
+    right: 1.9,
+    top: 1.9,
+    bottom: -1.9,
+    near: 1,
+    far: 20,
+  });
   return sun;
 }
