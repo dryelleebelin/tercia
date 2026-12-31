@@ -7,7 +7,15 @@
  */
 import { and, asc, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import type { DialId } from "@/domain/dial/dials";
-import { ACTIVE_STATUSES, hold, type Reservation } from "@/domain/reservation/reservation";
+import {
+  ACTIVE_STATUSES,
+  cancel,
+  confirm,
+  hold,
+  type Outcome,
+  type Refusal,
+  type Reservation,
+} from "@/domain/reservation/reservation";
 import type { Database, Transaction } from "../db/client";
 import { pieces, reservations } from "../db/schema";
 
@@ -21,6 +29,10 @@ export interface Visit {
   readonly visitorHash: string;
   readonly now: Date;
 }
+
+export type Changed =
+  | { readonly ok: true; readonly reservation: PieceReservation }
+  | { readonly ok: false; readonly reason: Refusal | "not_found" };
 
 const VIEW = {
   code: reservations.code,
@@ -56,6 +68,22 @@ export async function currentReservation(
     .innerJoin(pieces, eq(pieces.id, reservations.pieceId))
     .where(and(eq(reservations.visitorHash, visitorHash), active, gt(reservations.expiresAt, now)));
   return found;
+}
+
+/** A reserva de um código, com a informação de quem pergunta ser ou não quem reservou. */
+export async function reservationByCode(
+  db: Database,
+  code: string,
+  visitorHash: string | undefined,
+): Promise<{ reservation: PieceReservation; isOwner: boolean } | undefined> {
+  const [found] = await db
+    .select({ ...VIEW, owner: reservations.visitorHash })
+    .from(reservations)
+    .innerJoin(pieces, eq(pieces.id, reservations.pieceId))
+    .where(eq(reservations.code, code));
+  if (!found) return undefined;
+  const { owner, ...reservation } = found;
+  return { reservation, isOwner: owner === visitorHash };
 }
 
 /**
@@ -100,6 +128,44 @@ export function holdPiece(
       .insert(reservations)
       .values({ ...held, pieceId: piece.id, code, visitorHash, createdAt: now });
     return { created: true, reservation: { ...held, code, dial, number } };
+  });
+}
+
+export function confirmReservation(db: Database, code: string, visit: Visit): Promise<Changed> {
+  return change(db, code, visit, confirm);
+}
+
+export function cancelReservation(db: Database, code: string, visit: Visit): Promise<Changed> {
+  return change(db, code, visit, cancel);
+}
+
+/** Muda a situação de uma reserva com a peça bloqueada. Quem não reservou recebe "não encontrada". */
+function change(
+  db: Database,
+  code: string,
+  { visitorHash, now }: Visit,
+  rule: (reservation: Reservation, now: Date) => Outcome,
+): Promise<Changed> {
+  return db.transaction(async (tx) => {
+    await lockVisitor(tx, visitorHash);
+    const mine = and(eq(reservations.code, code), eq(reservations.visitorHash, visitorHash));
+    const [target] = await tx.select(PIECE).from(reservations).where(mine);
+    if (!target) return { ok: false, reason: "not_found" };
+    await lockPieces(tx, [target.pieceId], now);
+
+    const [current] = await tx
+      .select(VIEW)
+      .from(reservations)
+      .innerJoin(pieces, eq(pieces.id, reservations.pieceId))
+      .where(mine);
+    if (!current) return { ok: false, reason: "not_found" };
+    const outcome = rule(current, now);
+    if (!outcome.ok) return outcome;
+    const { status, expiresAt, confirmedAt } = outcome.reservation;
+    if (status !== current.status) {
+      await tx.update(reservations).set({ status, expiresAt, confirmedAt }).where(mine);
+    }
+    return { ok: true, reservation: { ...current, status, expiresAt, confirmedAt } };
   });
 }
 

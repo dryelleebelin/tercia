@@ -4,7 +4,15 @@ import { DIAL_IDS } from "@/domain/dial/dials";
 import { isPieceNumber, paddedNumber } from "@/domain/reservation/edition";
 import type { Database } from "../db/client";
 import { hashToken, newCode, newToken, visitorCookie, visitorToken } from "./identity";
-import { currentReservation, holdPiece, takenNumbers, type PieceReservation } from "./repository";
+import {
+  cancelReservation,
+  confirmReservation,
+  currentReservation,
+  holdPiece,
+  takenNumbers,
+  type Changed,
+  type PieceReservation,
+} from "./repository";
 import type { ErrorCode, PiecesAnswer, ReservationView } from "./contract";
 
 export interface Services {
@@ -15,7 +23,10 @@ export interface Services {
 const ERRORS: Readonly<Record<ErrorCode, readonly [status: number, message: string]>> = {
   invalid_request: [400, "Escolha uma das quatro cores e um número de 1 a 50."],
   foreign_origin: [403, "Este pedido precisa partir da página da Tércia."],
+  not_found: [404, "Não encontramos essa reserva neste navegador."],
   taken: [409, "Esse número acabou de ser reservado."],
+  expired: [410, "O prazo dessa reserva acabou e o número voltou para a série."],
+  canceled: [410, "Essa reserva foi cancelada."],
   unavailable: [503, "A reserva está fora do ar. Tente de novo em instantes."],
 };
 
@@ -62,6 +73,32 @@ export function createReservation(request: Request, services: Services): Promise
     return json(result.created ? 201 : 200, view(result.reservation, now), {
       "Set-Cookie": visitorCookie(token, url),
     });
+  });
+}
+
+/** POST /api/reservations/[codigo]/confirm */
+export function confirm(request: Request, services: Services, code: string): Promise<Response> {
+  return changeOwn(request, services, code, confirmReservation);
+}
+
+/** DELETE /api/reservations/[codigo] */
+export function cancel(request: Request, services: Services, code: string): Promise<Response> {
+  return changeOwn(request, services, code, cancelReservation);
+}
+
+function changeOwn(
+  request: Request,
+  services: Services,
+  code: string,
+  change: typeof confirmReservation,
+): Promise<Response> {
+  return guarded(async () => {
+    if (!sameOrigin(request)) return failure("foreign_origin");
+    const token = visitorToken(request);
+    if (!token) return failure("not_found");
+    const now = services.now();
+    const result: Changed = await change(services.db, code, { visitorHash: hashToken(token), now });
+    return result.ok ? json(200, view(result.reservation, now)) : failure(result.reason);
   });
 }
 

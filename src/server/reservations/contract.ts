@@ -2,7 +2,14 @@
 import type { DialId } from "@/domain/dial/dials";
 import type { ReservationStatus } from "@/domain/reservation/reservation";
 
-export type ErrorCode = "invalid_request" | "foreign_origin" | "taken" | "unavailable";
+export type ErrorCode =
+  | "invalid_request"
+  | "foreign_origin"
+  | "not_found"
+  | "taken"
+  | "expired"
+  | "canceled"
+  | "unavailable";
 
 export interface ReservationView {
   readonly code: string;
