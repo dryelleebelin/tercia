@@ -53,3 +53,28 @@ test("os ponteiros marcam a hora local da pessoa", async ({ page }) => {
   // O redesenho depende do observador de tamanho, que avisa em um quadro seguinte.
   await expect.poll(async () => (await colorsAt(page, [MINUTE_HAND_AT_8]))[0]).toEqual(SALMON);
 });
+
+test("depois de 10 minutos com a aba escondida, os ponteiros voltam na hora certa", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openAt(page, "2026-12-31T09:58:42-03:00");
+  // A cena entra com os ponteiros da imagem, em 10:08:42, e eles andam até a hora da pessoa.
+  await expect.poll(async () => (await colorsAt(page, [MINUTE_HAND_AT_8]))[0]).toEqual(SALMON);
+
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { value, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await setHidden(true);
+  await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
+  await nextDrawing(page);
+  // Escondida, a cena não desenha: o ponteiro continua onde estava.
+  expect((await colorsAt(page, [MINUTE_HAND_AT_8]))[0]).toEqual(SALMON);
+
+  await setHidden(false);
+  await expect
+    .poll(async () => Math.max(...((await colorsAt(page, [MINUTE_HAND_AT_8]))[0] ?? [])))
+    .toBeLessThan(90);
+});
