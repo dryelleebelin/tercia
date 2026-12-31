@@ -139,6 +139,13 @@ export function startStory(root: HTMLElement): void {
     follow();
   });
 
+  // Quem navega pelo teclado e chega a um controle escondido é levado até o momento dele.
+  for (const { id, element } of texts) {
+    element.addEventListener("focusin", () => {
+      if (presence(id, target()) < 1) document.getElementById(id)?.scrollIntoView();
+    });
+  }
+
   setPaused(paused);
   show();
   afterFirstPaint(async () => {

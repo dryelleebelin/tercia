@@ -120,6 +120,71 @@ test("a rolagem vai, volta e salta sem deixar texto preso", async ({ page }) => 
   }
 });
 
+test("a lista de momentos funciona só com o teclado", async ({ page }) => {
+  await open(page);
+  await page.getByRole("link", { name: "Camadas" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Sete camadas em 9,4 milímetros" }),
+  ).toBeInViewport();
+  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("link", { name: "Camadas" })).toHaveAttribute("aria-current", "true");
+});
+
+test("o foco em um controle escondido leva até o momento dele", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page);
+  await page.getByRole("radio", { name: "1×", exact: true }).focus();
+  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1");
+});
+
+test("com movimento reduzido, começa pausada e troca as poses sem transição", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("button", { name: "Retomar movimento" })).toBeVisible();
+  await goTo(page, "camadas");
+  await expect(page.getByText("Retome o movimento para acelerar o tempo.")).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  const steps = await page.evaluate(async () => {
+    const range = document.documentElement.scrollHeight;
+    const text = document.querySelector<HTMLElement>('[data-moment="camadas"]');
+    const seen = new Set<string>();
+    for (let y = 0; y < range; y += 120) {
+      scrollTo({ top: y, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      if (text) seen.add(getComputedStyle(text).opacity);
+    }
+    return [...seen].sort();
+  });
+  expect(steps).toEqual(["0", "1"]);
+});
+
+test("pausar para o relógio, e retomar o põe na hora", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Pausar movimento" }).click();
+  await page.mouse.move(5, 300);
+  // O navegador varia um nível de cor na borda das letras. A igualdade exata vale para o relógio.
+  const showTexts = await hideTexts(page);
+  // O último quadro ainda pode estar a caminho: espera a imagem assentar e só então mede.
+  let still = await page.locator("canvas").screenshot();
+  await expect
+    .poll(async () => {
+      const before = still;
+      still = await page.locator("canvas").screenshot();
+      return still.equals(before);
+    })
+    .toBe(true);
+  await page.waitForTimeout(1200);
+  expect(still.equals(await page.locator("canvas").screenshot())).toBe(true);
+  await showTexts();
+  await page.getByRole("button", { name: "Retomar movimento" }).click();
+  await hideTexts(page);
+  await expect
+    .poll(async () => still.equals(await page.locator("canvas").screenshot()), { timeout: 20_000 })
+    .toBe(false);
+});
+
 test("o tempo acelera e volta para a hora certa", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
