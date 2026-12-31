@@ -13,6 +13,7 @@ import type * as Dials from "../src/domain/dial/dials";
 import type * as Moments from "../src/scene/moments";
 import type * as Poses from "../src/scene/poses";
 import type * as Stills from "../src/scene/stills";
+import { drawShareImage } from "./share.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 /** Enquadramento de cada formato e o quanto a foto passa dele, em pixels. */
@@ -38,7 +39,7 @@ if (!base) throw new Error("O palco não abriu.");
 
 const load = <T>(file: string) => server.ssrLoadModule(file) as Promise<T>;
 const { MOMENTS } = await load<typeof Moments>("/src/scene/moments.ts");
-const { DIAL_IDS } = await load<typeof Dials>("/src/domain/dial/dials.ts");
+const { DIAL_IDS, DIALS } = await load<typeof Dials>("/src/domain/dial/dials.ts");
 const { cameraDistance, FOV } = await load<typeof Poses>("/src/scene/poses.ts");
 const { STILL_FORMATS, STILL_IDS, STILL_TIME, STILL_WIDTHS, imageSize, stillPath, stillPose } =
   await load<typeof Stills>("/src/scene/stills.ts");
@@ -110,6 +111,7 @@ for (const format of STILL_FORMATS) {
   await page.close();
 }
 
+await drawShareImage(browser, root, DIALS.salmao);
 await browser.close();
 await server.close();
 await writeFile(path.join(root, "src/scene/stills.json"), `${JSON.stringify(boxes, null, 2)}\n`);
