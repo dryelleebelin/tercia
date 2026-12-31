@@ -5,6 +5,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
+    // Precisam de um PostgreSQL de verdade e rodam em `npm run test:db`.
+    exclude: ["**/*.db.test.ts", "node_modules/**"],
     coverage: {
       provider: "v8",
       include: [

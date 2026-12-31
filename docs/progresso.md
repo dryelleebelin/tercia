@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 7 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 8, reserva no servidor. A prova no banco precisa do Docker aberto.
+**Situação atual:** etapas 1 a 8 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 9, reserva na página.
 
 ## Portão de toda etapa
 
@@ -90,12 +90,21 @@ Uma etapa só termina com tudo isto:
 
 ### 8. Reserva no servidor
 
-- [ ] Esquema, migrações, API e prova de disputa em um PostgreSQL de verdade, não em simulação
-- [ ] `feat: adiciona esquema e peças numeradas`
-- [ ] `feat: segura número por dez minutos`
-- [ ] `test: prova que só uma pessoa leva o número`
-- [ ] `feat: confirma, troca e cancela reserva`
-- [ ] `feat: limita tentativas por endereço`
+- [x] Esquema, migrações, API e prova de disputa em um PostgreSQL de verdade, não em simulação
+- [x] `feat: adiciona esquema e peças numeradas`
+- [x] `feat: segura número por dez minutos`
+- [x] `test: prova que só uma pessoa leva o número`
+- [x] `feat: confirma, troca e cancela reserva`
+- [x] `feat: limita tentativas por endereço`
+- O adaptador da Vercel não serve o site fora dela. Nesta máquina e no CI quem serve é o do Node, que precisa de `localhost` em `security.allowedDomains` para a conferência da origem funcionar.
+- O `esbuild` antigo do `drizzle-kit` é trocado pelo atual em `overrides`: tinha falha conhecida, e o caminho aninhado passava do limite do Windows nesta pasta.
+
+Medido em 31/12/2026, no PostgreSQL 18 do Docker:
+
+- Disputa com 50 pedidos ao mesmo tempo: 1 recebe 201, 49 recebem 409 e sobra uma reserva ativa. Passou 20 vezes seguidas, e também por HTTP sobre o build.
+- Tirar o bloqueio da peça, do visitante ou do endereço faz o teste correspondente falhar.
+- 234 testes de unidade, 30 testes no banco, 99,74% das linhas do domínio cobertas.
+- Playwright verde nos três navegadores. Com 8 GB de memória e o Docker aberto, os três juntos esgotam a máquina e testes corretos passam do tempo. Rode um navegador por vez. No WebKit, o teste das sete telas estourou os 3 minutos na rodada completa e passou em 41 s sozinho.
 
 ### 9. Reserva na página
 
