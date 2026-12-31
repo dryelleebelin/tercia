@@ -10,9 +10,9 @@ Página de lançamento de um relógio mecânico fictício, com mecanismo calcula
 - `npm run build` e `npm run preview`: gera o site e serve o resultado
 - `npm run typecheck`, `npm run lint`, `npm run format`: tipos, lint e formatação
 - `npm test` e `npm run test:coverage`: testes de unidade, com cobertura mínima de 90% em `src/domain`
-- `npm run test:e2e`: Playwright nos três navegadores, sobre o último `build`. Para um só: `npm run test:e2e -- --project=chromium`
+- `npm run test:e2e`: Playwright nos três navegadores, sobre o último `build`. Para um só: `npm run test:e2e -- --project=chromium`. Nesta máquina, rode um navegador por vez
 - `npm run images`: gera de novo as imagens prontas, depois de mudar a cena, as poses ou as cores
-- `docker compose up -d --wait`: PostgreSQL local na porta 5433 (ainda não rodado aqui, o Docker estava fechado)
+- `docker compose up -d --wait`: PostgreSQL local na porta 5433
 - `npm run test:db`: testes da reserva em um PostgreSQL de verdade, em um banco descartável
 - `npm run db:generate` e `npm run db:migrate`: cria e aplica migrações
 
