@@ -175,19 +175,17 @@ const RATES = solveRates();
 
 /**
  * O eixo do centro leva o ponteiro dos minutos, e por isso dá uma volta por hora. Todas as outras
- * velocidades saem da contagem de dentes.
+ * velocidades saem da contagem de dentes. Zero marca o eixo ainda não resolvido.
  */
-function solveRates(): ReadonlyMap<ArborId, number> {
-  const rates = new Map<ArborId, number>([["center", 1]]);
+function solveRates(): Readonly<Record<ArborId, number>> {
+  const rates = { barrel: 0, center: 1, third: 0, seconds: 0, escape: 0, motion: 0, hour: 0 };
   for (const mesh of MESHES) {
-    const driver: Gear = GEARS[mesh.driver];
-    const driven: Gear = GEARS[mesh.driven];
-    const known = rates.get(driver.arbor);
-    if (known === undefined) {
-      const drivenRate = rates.get(driven.arbor) ?? NaN;
-      rates.set(driver.arbor, (-drivenRate * driven.teeth) / driver.teeth);
+    const driver = GEARS[mesh.driver];
+    const driven = GEARS[mesh.driven];
+    if (rates[driver.arbor] === 0) {
+      rates[driver.arbor] = (-rates[driven.arbor] * driven.teeth) / driver.teeth;
     } else {
-      rates.set(driven.arbor, (-known * driver.teeth) / driven.teeth);
+      rates[driven.arbor] = (-rates[driver.arbor] * driver.teeth) / driven.teeth;
     }
   }
   return rates;
@@ -195,5 +193,5 @@ function solveRates(): ReadonlyMap<ArborId, number> {
 
 /** Voltas por hora. Positivo é horário, visto de frente. */
 export function turnsPerHour(arbor: ArborId): number {
-  return RATES.get(arbor) ?? NaN;
+  return RATES[arbor];
 }

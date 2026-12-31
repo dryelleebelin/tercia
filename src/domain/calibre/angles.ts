@@ -48,21 +48,24 @@ const MOUNTS = solveMounts();
  * Com que giro cada roda é presa ao eixo, para o dente de uma encontrar o vão da outra. A conta é
  * feita uma vez, no tempo zero. Depois disso, a relação de dentes mantém o encaixe.
  */
-function solveMounts(): ReadonlyMap<GearId, number> {
-  const mounts = new Map<GearId, number>();
+function solveMounts(): Readonly<Record<GearId, number>> {
+  // As rodas motoras ficam em zero: o dente de referência aponta para a direita.
+  const mounts = Object.fromEntries(Object.keys(GEARS).map((id) => [id, 0])) as Record<
+    GearId,
+    number
+  >;
   for (const { driver, driven } of MESHES) {
     const phi = direction(GEARS[driver].arbor, GEARS[driven].arbor);
     const teeth = GEARS[driven].teeth;
-    const driverMount = mounts.get(driver) ?? 0;
     const ratio = GEARS[driver].teeth / teeth;
-    mounts.set(driven, phi + Math.PI - Math.PI / teeth + (phi - driverMount) * ratio);
+    mounts[driven] = phi + Math.PI - Math.PI / teeth + (phi - mounts[driver]) * ratio;
   }
   return mounts;
 }
 
 /** Ângulo do centro de um dente. */
 export function gearAngle(gear: GearId, seconds: number): number {
-  return (MOUNTS.get(gear) ?? 0) + arborAngle(GEARS[gear].arbor, seconds);
+  return MOUNTS[gear] + arborAngle(GEARS[gear].arbor, seconds);
 }
 
 /** Direção do escape para a âncora, a linha de simetria dos dois braços. */
