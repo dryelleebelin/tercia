@@ -22,41 +22,50 @@ import {
 } from "./geometry/case";
 import { dialBack, dialRings, hand, hourFrames, inkMarks } from "./geometry/face";
 import { pin } from "./geometry/shapes";
+import { LAYER_IDS, LAYER_Z, layerOffset, type LayerId } from "./layers";
 import type { Materials } from "./materials";
+import { buildMovement } from "./movement";
 import type { Layout } from "./poses";
 
-/** Altura de cada camada com a caixa fechada. */
-const Z = { crystal: 0.35, bezel: 0.3, dial: 0.1, hands: 0.2 } as const;
+/** Quanto cada metade da pulseira corre para fora da tela quando a caixa abre. */
+const STRAP_TRAVEL = 9;
+/** Parte da abertura em que a pulseira já saiu. */
+const STRAP_GONE = 0.45;
+const CRYSTAL_OPACITY = 0.2;
 
 export interface Watch {
   readonly root: Group;
-  setLayout(layout: Layout): void;
+  /** Abre a caixa, de 0 (fechada) a 1 (camadas separadas). */
+  setSeparation(amount: number, turn: number, layout: Layout): void;
   /** Põe todas as peças móveis na posição da hora, em segundos desde a meia-noite. */
   setTime(seconds: number): void;
 }
 
 export function buildWatch(materials: Materials): Watch {
   const root = new Group();
-  const layer = (z: number) => {
-    const group = new Group();
-    group.position.z = z;
-    root.add(group);
-    return group;
+  const movement = buildMovement(materials);
+  const layers: Record<LayerId, Group> = {
+    crystal: new Group(),
+    bezel: new Group(),
+    hands: new Group(),
+    dial: new Group(),
+    case: new Group(),
+    ...movement,
   };
+  root.add(...LAYER_IDS.map((id) => layers[id]));
 
-  const caseLayer = layer(0);
-  caseLayer.add(
+  layers.case.add(
     new Mesh(caseMiddle(), materials.polishedSteel),
     new Mesh(crown(), materials.brushedSteel),
   );
   const straps = { wide: strapFor("wide", materials), tall: strapFor("tall", materials) };
-  caseLayer.add(straps.wide, straps.tall);
-  layer(Z.bezel).add(new Mesh(bezel(), materials.polishedSteel));
-  layer(Z.crystal).add(new Mesh(crystal(), materials.crystal));
+  layers.case.add(straps.wide, straps.tall);
+  layers.bezel.add(new Mesh(bezel(), materials.polishedSteel));
+  layers.crystal.add(new Mesh(crystal(), materials.crystal));
 
   const dial = new Mesh(new CircleGeometry(DIAL_RADIUS, 128), materials.dial);
   dial.receiveShadow = true;
-  layer(Z.dial).add(
+  layers.dial.add(
     dial,
     new Mesh(dialBack(), materials.brushedSteel),
     new Mesh(dialRings(), materials.brushedSteel),
@@ -64,13 +73,12 @@ export function buildWatch(materials: Materials): Watch {
     instances(inkMarks(), materials.ink),
   );
 
-  const hands = layer(Z.hands);
   const hour = castsShadow(hand(0.92, 0.056, 0.105, 0.03), materials.ink, -0.015);
   const minute = castsShadow(hand(1.4, 0.043, 0.09, 0.03), materials.ink, 0.03);
   const seconds = castsShadow(hand(0.36, 0.014, 0.045, 0.02), materials.seconds, -0.07);
   seconds.position.x = ARBORS.seconds.position.x;
   seconds.position.y = ARBORS.seconds.position.y;
-  hands.add(
+  layers.hands.add(
     hour,
     minute,
     seconds,
@@ -79,24 +87,42 @@ export function buildWatch(materials: Materials): Watch {
 
   return {
     root,
-    setLayout(layout) {
-      straps.wide.visible = layout === "wide";
-      straps.tall.visible = layout === "tall";
+    setSeparation(amount, turn, layout) {
+      for (const id of LAYER_IDS) {
+        layers[id].position.z = LAYER_Z[id] + layerOffset(id, amount, turn, layout);
+      }
+      const away = Math.min(1, amount / STRAP_GONE);
+      for (const [id, halves] of Object.entries(straps)) {
+        halves.visible = id === layout && away < 1;
+        halves.children.forEach((half, i) => {
+          half.position.y = (i === 0 ? 1 : -1) * away * away * STRAP_TRAVEL;
+        });
+      }
+      materials.crystal.opacity = CRYSTAL_OPACITY * amount;
+      layers.crystal.visible = amount > 0;
     },
     setTime(time) {
       hour.rotation.z = arborAngle("hour", time);
       minute.rotation.z = arborAngle("center", time);
       seconds.rotation.z = arborAngle("seconds", time);
+      movement.setTime(time);
     },
   };
 }
 
 function strapFor(layout: Layout, materials: Materials): Group {
   const bend = STRAP_BEND[layout];
-  return new Group().add(
-    new Mesh(strap(bend), materials.leather),
-    new Mesh(stitches(bend), materials.thread),
-  );
+  const leather = strap(bend);
+  const thread = stitches(bend);
+  const half = (turn: number) => {
+    const group = new Group().add(
+      new Mesh(leather, materials.leather),
+      new Mesh(thread, materials.thread),
+    );
+    group.rotation.z = turn;
+    return group;
+  };
+  return new Group().add(half(0), half(Math.PI));
 }
 
 function castsShadow(geometry: BufferGeometry, material: Material, z: number): Mesh {
