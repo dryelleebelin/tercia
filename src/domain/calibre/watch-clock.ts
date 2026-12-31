@@ -64,6 +64,12 @@ export class WatchClock {
     this.#speed = speed;
   }
 
+  /** Põe os ponteiros em uma hora escolhida, de onde eles podem voltar para a hora certa. */
+  showAt(seconds: number): void {
+    this.#state = { mode: "free", from: seconds, since: this.readElapsed() };
+    this.#speed = 1;
+  }
+
   returnToLocal(): void {
     if (this.#state.mode !== "free") return;
     this.#state = { mode: "returning", from: this.read(), since: this.readElapsed() };

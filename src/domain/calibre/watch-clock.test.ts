@@ -155,3 +155,18 @@ describe("pausa", () => {
     expect(onDial(clock.read())).toBeCloseTo(onDial(local), 6);
   });
 });
+
+describe("mostrar uma hora escolhida", () => {
+  it("parte dela e chega à hora da pessoa sem salto", () => {
+    start(at(16, 40, 0));
+    clock.showAt(at(10, 8, 42));
+    expect(clock.isLocal).toBe(false);
+    expect(clock.speed).toBe(1);
+    expect(clock.read()).toBe(at(10, 8, 42));
+    clock.returnToLocal();
+    expect(clock.read()).toBe(at(10, 8, 42));
+    wait(2);
+    expect(onDial(clock.read())).toBeCloseTo(at(4, 40, 2), 6);
+    expect(clock.isLocal).toBe(true);
+  });
+});

@@ -1,0 +1,170 @@
+/**
+ * O relógio na página: a imagem pronta do momento ou a cena 3D.
+ *
+ * Começa na imagem. A cena entra por cima dela quando o primeiro quadro está pronto. Se o aparelho
+ * não tem WebGL ou pede economia de dados, a imagem fica.
+ */
+import type { DialId } from "@/domain/dial/dials";
+import { momentAt } from "@/scene/moments";
+import type { WatchScene } from "@/scene/scene";
+import { stillSources } from "@/scene/stills";
+
+/** `loading` ainda não decidiu. `images` é definitivo, a não ser que o contexto volte. */
+export type ViewMode = "loading" | "scene" | "images";
+
+export interface WatchView {
+  setProgress(progress: number): void;
+  setDial(dial: DialId): void;
+  setPaused(paused: boolean): void;
+  setTime(read: () => number): void;
+  resize(width: number, height: number): void;
+}
+
+const FADE = 350;
+
+export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => void): WatchView {
+  const canvas = root.querySelector("canvas");
+  const stills = root.querySelector<HTMLElement>("[data-stills]");
+  if (!canvas || !stills) throw new Error("Falta o canvas ou a imagem do relógio.");
+
+  let scene: WatchScene | undefined;
+  let mode: ViewMode = "loading";
+  let progress = 0;
+  let dial: DialId = "salmao";
+  let paused = false;
+  let read = () => 0;
+  let size = { width: 1, height: 1 };
+  let wanted = "abertura salmao";
+
+  function enter(next: ViewMode) {
+    mode = next;
+    onMode(mode);
+  }
+
+  async function startScene() {
+    try {
+      const { createWatchScene } = await import("@/scene/scene");
+      const created = createWatchScene(canvas as HTMLCanvasElement);
+      scene = created;
+      created.setDial(dial);
+      created.setTime(read);
+      created.setPaused(paused);
+      created.resize(size.width, size.height);
+      created.setProgress(progress);
+      await created.drawn;
+      if (scene !== created) return;
+      canvas?.setAttribute("data-shown", "");
+      // A imagem fica embaixo até a cena terminar de aparecer. Assim o fundo não pisca.
+      await new Promise((done) => setTimeout(done, paused ? 0 : FADE));
+      if (scene !== created) return;
+      if (stills) stills.hidden = true;
+      canvas?.setAttribute("data-ready", "");
+      enter("scene");
+    } catch {
+      stopScene();
+    }
+  }
+
+  function stopScene() {
+    scene?.dispose();
+    scene = undefined;
+    canvas?.removeAttribute("data-shown");
+    canvas?.removeAttribute("data-ready");
+    if (stills) stills.hidden = false;
+    enter("images");
+    showStill();
+  }
+
+  /** Troca a imagem quando muda o momento ou a cor. A nova só entra depois de carregada. */
+  function showStill() {
+    if (mode === "scene" || !stills) return;
+    const moment = momentAt(progress);
+    const key = `${moment} ${dial}`;
+    if (key === wanted) return;
+    wanted = key;
+
+    const picture = document.createElement("picture");
+    picture.dataset.still = moment;
+    const image = document.createElement("img");
+    for (const { media, src, srcset, sizes, width, height } of stillSources(moment, dial)) {
+      const target = media ? document.createElement("source") : image;
+      if (target instanceof HTMLSourceElement) target.media = media ?? "";
+      else Object.assign(target, { width, height, alt: "", src });
+      target.sizes = sizes;
+      target.srcset = srcset;
+      picture.append(target);
+    }
+    const show = () => {
+      if (wanted !== key) return;
+      picture.dataset.entering = "";
+      const before = [...stills.children] as HTMLElement[];
+      stills.append(picture);
+      // Lê o estilo para a transição partir do transparente.
+      void getComputedStyle(picture).opacity;
+      delete picture.dataset.entering;
+      for (const old of before) {
+        old.dataset.entering = "";
+        setTimeout(() => old.remove(), paused ? 0 : FADE);
+      }
+    };
+    image.decode().then(show, show);
+  }
+
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    if (scene) stopScene();
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    void startScene();
+  });
+
+  onMode(mode);
+  afterFirstPaint(() => {
+    if (canRun3d()) void startScene();
+    else enter("images");
+  });
+
+  return {
+    setProgress(value) {
+      progress = value;
+      scene?.setProgress(value);
+      showStill();
+    },
+    setDial(value) {
+      dial = value;
+      scene?.setDial(value);
+      showStill();
+    },
+    setPaused(value) {
+      paused = value;
+      scene?.setPaused(value);
+    },
+    setTime(value) {
+      read = value;
+      scene?.setTime(value);
+    },
+    resize(width, height) {
+      size = { width, height };
+      scene?.resize(width, height);
+    },
+  };
+}
+
+/** Para ver e testar cada versão: `?cena=3d` ou `?cena=imagens`. */
+function forced(): string | null {
+  return new URLSearchParams(location.search).get("cena");
+}
+
+function canRun3d(): boolean {
+  const choice = forced();
+  if (choice === "imagens") return false;
+  if (!document.createElement("canvas").getContext("webgl2")) return false;
+  if (choice === "3d") return true;
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return !connection?.saveData && !matchMedia("(prefers-reduced-data: reduce)").matches;
+}
+
+/** Espera a primeira pintura para a cena não disputar com o texto e a imagem. */
+function afterFirstPaint(run: () => void): void {
+  requestAnimationFrame(() => setTimeout(run, 0));
+}

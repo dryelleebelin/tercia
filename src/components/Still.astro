@@ -1,0 +1,42 @@
+---
+import { stillSources, stillStyles } from "@/scene/stills";
+
+/** A primeira imagem da página. As outras o navegador só busca se precisar delas. */
+const [tall, short, wide] = stillSources("abertura", "salmao");
+const styles = stillStyles((moment) => `[data-still="${moment}"]`);
+---
+
+<style is:inline set:html={styles}></style>
+<div data-stills>
+  <picture data-still="abertura">
+    <source media={tall?.media} srcset={tall?.srcset} sizes={tall?.sizes} />
+    <source media={short?.media} srcset={short?.srcset} sizes={short?.sizes} />
+    <img
+      src={wide?.src}
+      srcset={wide?.srcset}
+      sizes={wide?.sizes}
+      width={wide?.width}
+      height={wide?.height}
+      alt=""
+      fetchpriority="high"
+    />
+  </picture>
+</div>
+
+<style is:global>
+  [data-still] {
+    position: absolute;
+    transition: opacity 0.35s;
+  }
+
+  [data-still] img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Cada foto tem a própria proporção, que o navegador lê do arquivo. */
+  [data-still][data-entering] {
+    opacity: 0;
+  }
+</style>

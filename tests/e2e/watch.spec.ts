@@ -33,7 +33,7 @@ test("o ponteiro dos segundos anda sozinho", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   const subdial = { x: 800, y: 495, width: 140, height: 140 };
   const first = await page.screenshot({ clip: subdial });

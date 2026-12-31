@@ -44,7 +44,7 @@ test("tocar direto no desenho também escolhe", async ({ page }) => {
 
 test("as rodas do desenho andam com a hora e param na pausa", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   const wheel = page.locator('[data-gear="secondsWheel"]');
   await page.locator("[data-calibre]").scrollIntoViewIfNeeded();
   const before = await wheel.getAttribute("transform");

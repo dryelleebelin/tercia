@@ -28,7 +28,10 @@ async function goTo(page: Page, moment: Moment) {
   await page.evaluate((id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
   }, moment);
-  await expect(page.locator(`[data-moment="${moment}"]`)).toHaveCSS("opacity", "1");
+  // Sem placa de vídeo, a rolagem amortecida leva vários segundos para assentar.
+  await expect(page.locator(`[data-moment="${moment}"]`)).toHaveCSS("opacity", "1", {
+    timeout: 30_000,
+  });
 }
 
 /** Deixa só o relógio na tela, e devolve como trazer os textos de volta. */
@@ -163,7 +166,7 @@ test("com movimento reduzido, começa pausada e troca as poses sem transição",
 
 test("pausar para o relógio, e retomar o põe na hora", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Pausar movimento" }).click();
   await page.mouse.move(5, 300);
@@ -193,7 +196,7 @@ test("pausar para o relógio, e retomar o põe na hora", async ({ page }) => {
 
 test("o tempo acelera e volta para a hora certa", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   await goTo(page, "camadas");
   const back = page.getByRole("button", { name: "Voltar para a hora certa" });
@@ -217,7 +220,7 @@ test("com o tempo acelerado, o título não se move e as etiquetas seguem livres
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   await goTo(page, "camadas");
   const title = page.getByRole("heading", { name: "Sete camadas em 9,4 milímetros" });

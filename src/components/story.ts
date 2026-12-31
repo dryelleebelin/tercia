@@ -2,9 +2,10 @@
 import { secondsOfDay } from "@/domain/calibre/time";
 import { WatchClock, type Speed } from "@/domain/calibre/watch-clock";
 import { MOMENTS, momentAt, presence, snap, type MomentId } from "@/scene/moments";
-import type { WatchScene } from "@/scene/scene";
+import { STILL_TIME } from "@/scene/stills";
 import { createLabels } from "./labels";
 import { dial, paused } from "./state";
+import { createWatchView, type ViewMode } from "./watch-view";
 
 /** Fração do caminho que a cena anda por segundo em direção à rolagem. */
 const DAMPING = 7;
@@ -20,7 +21,6 @@ function find<T extends HTMLElement>(root: ParentNode, selector: string): T {
 
 export function startStory(root: HTMLElement): void {
   const stage = find(root, "[data-stage]");
-  const canvas = find<HTMLCanvasElement>(root, "canvas");
   const pauseButton = find<HTMLButtonElement>(root, "[data-pause]");
   const pauseLabel = find(root, "[data-pause-label]");
   const speeds = find(root, "[data-speeds]");
@@ -35,7 +35,7 @@ export function startStory(root: HTMLElement): void {
   );
   const labels = createLabels(stage);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let scene: WatchScene | undefined;
+  const view = createWatchView(find(root, "[data-watch]"), onMode);
   let progress = target();
   let current: MomentId | undefined;
   let frame = 0;
@@ -72,7 +72,7 @@ export function startStory(root: HTMLElement): void {
     const moment = momentAt(progress);
     if (moment !== current) enter(moment);
     labels.show(moment, progress);
-    scene?.setProgress(progress);
+    view.setProgress(progress);
   }
 
   function enter(moment: MomentId) {
@@ -83,7 +83,7 @@ export function startStory(root: HTMLElement): void {
       if (id === moment) element.setAttribute("aria-current", "true");
       else element.removeAttribute("aria-current");
     }
-    if (!FAST_TIME.includes(moment)) returnToLocal();
+    if (!FAST_TIME.includes(moment) && root.dataset.view === "scene") returnToLocal();
   }
 
   function showTime() {
@@ -101,21 +101,28 @@ export function startStory(root: HTMLElement): void {
     clock.returnToLocal();
     showTime();
     localButton.hidden = true;
-    scene?.setTime(() => clock.read());
+  }
+
+  function onMode(mode: ViewMode) {
+    root.dataset.view = mode;
+    // A cena entra com os ponteiros da imagem, e daí eles andam até a hora da pessoa.
+    if (mode === "loading") clock.showAt(STILL_TIME);
+    else returnToLocal();
+    labels.refresh();
   }
 
   function showPaused(value: boolean) {
     document.documentElement.dataset.motion = value ? "paused" : "running";
     pauseLabel.textContent = value ? "Retomar movimento" : "Pausar movimento";
     clock.setPaused(value);
-    scene?.setPaused(value);
+    view.setPaused(value);
     showTime();
     follow();
   }
 
   addEventListener("scroll", follow, { passive: true });
   new ResizeObserver(() => {
-    scene?.resize(canvas.clientWidth, canvas.clientHeight);
+    view.resize(stage.clientWidth, stage.clientHeight);
     labels.refresh();
     follow();
   }).observe(stage);
@@ -147,22 +154,9 @@ export function startStory(root: HTMLElement): void {
     });
   }
 
+  view.setTime(() => clock.read());
+  view.resize(stage.clientWidth, stage.clientHeight);
   paused.subscribe(showPaused);
+  dial.subscribe((id) => view.setDial(id));
   show();
-  afterFirstPaint(async () => {
-    const { createWatchScene } = await import("@/scene/scene");
-    scene = createWatchScene(canvas);
-    dial.subscribe((id) => scene?.setDial(id));
-    scene.setTime(() => clock.read());
-    scene.setPaused(paused.value);
-    scene.resize(canvas.clientWidth, canvas.clientHeight);
-    scene.setProgress(progress);
-    await scene.drawn;
-    canvas.dataset.ready = "";
-  });
-}
-
-/** Espera a primeira pintura para a cena não disputar com o texto. */
-function afterFirstPaint(run: () => Promise<void>): void {
-  requestAnimationFrame(() => setTimeout(() => void run(), 0));
 }
