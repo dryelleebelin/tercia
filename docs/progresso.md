@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 e 2 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 3, relógio fechado.
+**Situação atual:** etapas 1, 2 e 3 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 4, mecanismo.
 
 ## Portão de toda etapa
 
@@ -44,11 +44,12 @@ Uma etapa só termina com tudo isto:
 
 ### 3. Relógio fechado
 
-- [ ] Caixa, mostrador, ponteiros, pulseira, coroa e materiais
-- [ ] Portão extra: comparação com a referência nas quatro cores, no computador e no celular
-- [ ] `feat: cria caixa, mostrador e pulseira`
-- [ ] `feat: move ponteiros pelo calibre`
-- [ ] `feat: projeta sombra dos ponteiros no mostrador`
+- [x] Caixa, mostrador, ponteiros, pulseira, coroa e materiais
+- [x] Portão extra: comparação com a referência nas quatro cores, no computador e no celular
+- [x] `feat: cria caixa, mostrador e pulseira`
+- [x] `feat: move ponteiros pelo calibre`
+- [x] `feat: projeta sombra dos ponteiros no mostrador`
+- Comparações em `docs/comparacoes/etapa-3-*.png`: referência à esquerda, projeto à direita.
 
 ### 4. Mecanismo
 
@@ -139,6 +140,11 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 
 ## Pontos de atenção
 
+- **Cor do mostrador:** ele é um recorte transparente no canvas e mostra o fundo da própria página. A igualdade é por construção, e um teste confere o pixel nos três navegadores.
+- **Luz do aço:** testei uma iluminação de estúdio própria e descartei, porque o aço perdia as transições da referência. Ficou o `RoomEnvironment`, como no protótipo.
+- **Avisos no console do Firefox:** dois, ambos de dentro do three 0.188 (níveis do cubo de ambiente e filtro da sombra). São avisos do navegador sobre desempenho, sem efeito na imagem. O teste libera só essas duas mensagens. Conferir na etapa 10 se uma versão nova resolve.
+- **Tempo para abrir a cena:** cerca de 0,5 s com placa de vídeo e 2,5 s por software, medidos nesta máquina.
+- **Desenhos por quadro com a caixa fechada:** 19, já com o mapa de sombra.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
 - **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.
 - **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
