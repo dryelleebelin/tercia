@@ -48,11 +48,13 @@ export interface WatchScene {
 interface SceneOptions {
   /** Pixels a mais em cada lado, sem mudar o enquadramento. Serve para fotografar a peça inteira. */
   readonly overscan?: number;
+  /** Recebe o instante de cada quadro desenhado em seguida, e o fim de cada sequência. */
+  readonly onFrame?: (now: number | undefined) => void;
 }
 
 export function createWatchScene(
   canvas: HTMLCanvasElement,
-  { overscan = 0 }: SceneOptions = {},
+  { overscan = 0, onFrame }: SceneOptions = {},
 ): WatchScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
@@ -133,6 +135,8 @@ export function createWatchScene(
     // O navegador só mostra o que foi desenhado depois deste quadro.
     requestAnimationFrame(() => reportDrawn());
     if (!paused || tinting) schedule();
+    // Só vale medir a fluidez enquanto um quadro puxa o outro.
+    onFrame?.(frame !== 0 && !paused ? now : undefined);
   }
 
   /** O rotor pende para o lado do cursor. Sem cursor, balança devagar. */

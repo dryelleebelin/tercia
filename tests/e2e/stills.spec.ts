@@ -110,6 +110,21 @@ test("se a cena não carregar, a imagem fica", async ({ page }) => {
   await expectStill(page, "abertura", "salmao");
 });
 
+test("em aparelho lento, a cena dá lugar às imagens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => window.setTimeout(() => request(run), 60);
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+  });
+  await page.goto("/");
+  await expect(story(page)).toHaveAttribute("data-view", "scene", { timeout: 30_000 });
+  await expect(story(page)).toHaveAttribute("data-view", "images", { timeout: 30_000 });
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
+  await goTo(page, "camadas");
+  await expectStill(page, "camadas", "salmao");
+});
+
 test("ao perder o contexto, mostra a imagem do momento e depois recupera a cena", async ({
   page,
 }) => {

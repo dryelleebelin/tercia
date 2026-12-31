@@ -2,9 +2,10 @@
  * O relógio na página: a imagem pronta do momento ou a cena 3D.
  *
  * Começa na imagem. A cena entra por cima dela quando o primeiro quadro está pronto. Se o aparelho
- * não tem WebGL ou pede economia de dados, a imagem fica.
+ * não tem WebGL, pede economia de dados ou não chega a 30 quadros por segundo, a imagem fica.
  */
 import type { DialId } from "@/domain/dial/dials";
+import { FrameMeter } from "@/scene/frame-meter";
 import { momentAt } from "@/scene/moments";
 import type { WatchScene } from "@/scene/scene";
 import { stillSources } from "@/scene/stills";
@@ -27,6 +28,7 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
   const stills = root.querySelector<HTMLElement>("[data-stills]");
   if (!canvas || !stills) throw new Error("Falta o canvas ou a imagem do relógio.");
 
+  const meter = new FrameMeter();
   let scene: WatchScene | undefined;
   let mode: ViewMode = "loading";
   let progress = 0;
@@ -44,7 +46,7 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
   async function startScene() {
     try {
       const { createWatchScene } = await import("@/scene/scene");
-      const created = createWatchScene(canvas as HTMLCanvasElement);
+      const created = createWatchScene(canvas as HTMLCanvasElement, { onFrame });
       scene = created;
       created.setDial(dial);
       created.setTime(read);
@@ -73,6 +75,11 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
     if (stills) stills.hidden = false;
     enter("images");
     showStill();
+  }
+
+  function onFrame(now: number | undefined) {
+    if (now === undefined) meter.pause();
+    else if (forced() !== "3d" && meter.add(now) === "slow") stopScene();
   }
 
   /** Troca a imagem quando muda o momento ou a cor. A nova só entra depois de carregada. */
@@ -115,8 +122,9 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
     if (scene) stopScene();
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    void startScene();
+    if (meter.verdict !== "slow") void startScene();
   });
+  document.addEventListener("visibilitychange", () => meter.pause());
 
   onMode(mode);
   afterFirstPaint(() => {
