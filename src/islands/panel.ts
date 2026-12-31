@@ -1,6 +1,6 @@
 /** O estado do painel de reserva, como função pura do que aconteceu até agora. */
 import type { DialId } from "@/domain/dial/dials";
-import { paddedNumber } from "@/domain/reservation/edition";
+import { nearestFree, paddedNumber } from "@/domain/reservation/edition";
 import type { ErrorAnswer, PiecesAnswer, ReservationView } from "@/server/reservations/contract";
 
 export interface Mine {
@@ -95,7 +95,7 @@ export function reduce(panel: Panel, event: PanelEvent): Panel {
     case "expired":
       return expire(panel);
     case "refused":
-      return refuse(panel, event.answer);
+      return refuse(panel, event.answer, event.number);
   }
 }
 
@@ -112,8 +112,20 @@ function load(panel: Panel, answer: PiecesAnswer, at: number): Panel {
   };
 }
 
-function refuse(panel: Panel, answer: ErrorAnswer): Panel {
+function refuse(panel: Panel, answer: ErrorAnswer, number: number | undefined): Panel {
   const problem = (text: string): Notice => ({ kind: "problem", text });
+  if (answer.error === "taken" && answer.taken && number !== undefined) {
+    const suggestion = nearestFree(number, new Set(answer.taken)) ?? null;
+    const hint =
+      suggestion === null ? "" : ` O livre mais próximo é o ${paddedNumber(suggestion)}.`;
+    return {
+      ...panel,
+      pending: null,
+      taken: answer.taken,
+      suggestion,
+      notice: problem(answer.message + hint),
+    };
+  }
   const lost = ["expired", "canceled", "not_found"].includes(answer.error);
   return {
     ...(lost ? release(panel) : panel),

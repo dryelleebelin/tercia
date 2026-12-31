@@ -18,6 +18,11 @@ const loaded = (taken: number[], mine: ReservationView | null = null, at = 0): P
   answer: { dial: "salmao", taken, mine },
   at,
 });
+const taken = (numbers: number[]): ErrorAnswer => ({
+  error: "taken",
+  message: "O 07 acabou de ser reservado.",
+  taken: numbers,
+});
 
 describe("contagem", () => {
   it.each([
@@ -73,6 +78,29 @@ describe("segurar um número", () => {
     );
   });
 
+  it("perder a disputa atualiza a grade e destaca o livre mais próximo", () => {
+    const panel = run(loaded([]), { type: "refused", answer: taken([6, 7]), number: 7 });
+    expect(panel).toMatchObject({ taken: [6, 7], suggestion: 8 });
+    expect(panel.notice).toEqual({
+      kind: "problem",
+      text: "O 07 acabou de ser reservado. O livre mais próximo é o 08.",
+    });
+  });
+
+  it("perder a disputa pelo último número não sugere nada", () => {
+    const all = Array.from({ length: 50 }, (_, i) => i + 1);
+    const panel = run(loaded([]), { type: "refused", answer: taken(all), number: 7 });
+    expect(panel).toMatchObject({
+      suggestion: null,
+      notice: { text: "O 07 acabou de ser reservado." },
+    });
+  });
+
+  it("o destaque sai quando o número sugerido deixa de estar livre", () => {
+    const lost: PanelEvent = { type: "refused", answer: taken([7]), number: 7 };
+    expect(run(loaded([]), lost, loaded([7])).suggestion).toBe(6);
+    expect(run(loaded([]), lost, loaded([6, 7])).suggestion).toBeNull();
+  });
 });
 
 describe("a reserva da pessoa", () => {
