@@ -19,7 +19,7 @@ const SPEEDS = [1, 10, 60];
       role="img"
       aria-label="Relógio mecânico de aço com pulseira de couro. Ele se abre em camadas conforme a rolagem."
     >
-      <Still />
+      <Still still="abertura" dial="salmao" />
       <canvas></canvas>
     </div>
 
@@ -45,6 +45,9 @@ const SPEEDS = [1, 10, 60];
         </svg>
         <span data-pause-label>Pausar movimento</span>
       </button>
+      <a class="reserve" href="#reserva">
+        Reservar
+      </a>
     </header>
 
     <div class="moment opening" data-moment="abertura">
@@ -100,7 +103,10 @@ const SPEEDS = [1, 10, 60];
         <h2>Escolha o seu mostrador</h2>
         <DialPicker />
       </div>
-      <p class="price">R$&nbsp;9.800</p>
+      <div class="buy">
+        <p class="price">R$&nbsp;9.800</p>
+        <a href="#reserva">Reservar um número</a>
+      </div>
     </div>
 
     <div class="labels" data-labels aria-hidden="true">
@@ -232,6 +238,37 @@ const SPEEDS = [1, 10, 60];
     box-shadow: 0 0 0 3px var(--dial);
     font-size: 16px;
     font-weight: 500;
+  }
+
+  /* O mesmo contorno, porque a tinta é a cor da pulseira. */
+  .reserve,
+  .buy a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 6px;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--dial);
+    color: var(--dial);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .reserve {
+    font-size: 16px;
+  }
+
+  .buy {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 10px;
+  }
+
+  .buy a {
+    min-height: 58px;
+    padding: 0 28px;
   }
 
   .pause path {
@@ -543,10 +580,15 @@ const SPEEDS = [1, 10, 60];
       gap: 10px;
     }
 
-    .price {
-      display: flex;
+    .buy {
+      flex-direction: row;
       align-items: center;
+      justify-content: space-between;
+    }
+
+    .buy a {
       min-height: 48px;
+      padding: 0 22px;
     }
 
     :global(.js) .moment.opening {

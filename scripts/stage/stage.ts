@@ -6,7 +6,8 @@ import { DIALS, type DialId } from "../../src/domain/dial/dials";
 import { createWatchScene } from "../../src/scene/scene";
 
 export interface Shot {
-  readonly progress: number;
+  /** Avanço da história. Sem ele, o relógio aparece de costas, com o rotor sem gravação. */
+  readonly progress?: number;
   readonly dial: DialId;
   /** Segundos desde a meia-noite. */
   readonly seconds: number;
@@ -32,6 +33,7 @@ window.pose = async ({ progress, dial, seconds, transparent = false }) => {
   scene.resize(innerWidth - 2 * overscan, innerHeight - 2 * overscan);
   scene.setTime(() => seconds);
   scene.setDial(dial);
-  scene.setProgress(progress);
+  if (progress === undefined) scene.setEngraving("");
+  else scene.setProgress(progress);
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 };

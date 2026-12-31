@@ -1,21 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { onlyColorIn, type Box } from "./pixels";
+import { SCREENS, boxes } from "./screens";
 
 const SALMON = [242, 160, 140] as const;
 const MOMENTS = ["abertura", "mostrador", "camadas", "balanco", "cores"] as const;
 type Moment = (typeof MOMENTS)[number];
-
-const SCREENS = [
-  [360, 740],
-  [390, 800],
-  [768, 1024],
-  [1024, 768],
-  [1280, 900],
-  [1440, 900],
-  [1920, 1080],
-  // 1280 × 900 com zoom de 200%.
-  [640, 450],
-] as const;
 
 async function open(page: Page) {
   await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
@@ -42,40 +31,17 @@ async function hideTexts(page: Page): Promise<() => Promise<void>> {
   return () => style.evaluate((element) => (element as Element).remove());
 }
 
-/**
- * Caixas das linhas de texto. O navegador devolve a altura inteira da fonte, que nos títulos passa
- * muito das letras: aqui vale a entrelinha, com folga para acentos e descendentes.
- */
-function boxes(page: Page, selector: string): Promise<Box[]> {
-  return page.evaluate((wanted) => {
-    return [...document.querySelectorAll(wanted)].flatMap((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const style = getComputedStyle(element);
-      const tall = parseFloat(style.lineHeight) + parseFloat(style.fontSize) * 0.14;
-      return [...range.getClientRects()]
-        .filter(({ width, height }) => width > 1 && height > 1)
-        .map(({ x, y, width, height }) => {
-          const real = Math.min(height, tall);
-          return { x, y: y + (height - real) / 2, width, height: real };
-        });
-    });
-  }, selector);
-}
-
 const overlaps = (a: Box, b: Box) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test("texto e etiqueta nunca cobrem peça, nos sete tamanhos e com zoom", async ({ page }, {
-  project,
-}) => {
-  test.skip(project.name.endsWith("-celular"), "o teste já percorre os tamanhos de celular");
-  test.setTimeout(180_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await open(page);
-
-  for (const [width, height] of SCREENS) {
+for (const [width, height] of SCREENS) {
+  test(`texto e etiqueta nunca cobrem peça em ${width} × ${height}`, async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name.endsWith("-celular"), "o teste já percorre os tamanhos de celular");
     await page.setViewportSize({ width, height });
+    await open(page);
+
     for (const moment of MOMENTS) {
       const where = `${moment} em ${width} × ${height}`;
       await goTo(page, moment);
@@ -110,8 +76,8 @@ test("texto e etiqueta nunca cobrem peça, nos sete tamanhos e com zoom", async 
       );
       expect(overflow, where).toBe(0);
     }
-  }
-});
+  });
+}
 
 test("a rolagem vai, volta e salta sem deixar texto preso", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -141,7 +107,10 @@ test("o foco em um controle escondido leva até o momento dele", async ({ page }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
   await page.getByRole("radio", { name: "1×", exact: true }).focus();
-  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1");
+  // O mesmo prazo de goTo: a rolagem amortecida é lenta sem placa de vídeo.
+  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1", {
+    timeout: 30_000,
+  });
 });
 
 test("com movimento reduzido, começa pausada e troca as poses sem transição", async ({ page }) => {

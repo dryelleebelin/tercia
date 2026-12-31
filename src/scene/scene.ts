@@ -12,7 +12,7 @@ import {
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DIALS, type DialId } from "@/domain/dial/dials";
 import { createMaterials, createTints } from "./materials";
-import { FOV, cameraDistance, layoutFor, poseAt } from "./poses";
+import { ENGRAVED_POSES, FOV, cameraDistance, layoutFor, poseAt } from "./poses";
 import { ROTOR_SWAY } from "./projection";
 import { buildWatch } from "./watch";
 
@@ -39,6 +39,8 @@ export interface WatchScene {
   setDial(dial: DialId): void;
   /** Recebe o relógio que a cena consulta a cada quadro, em segundos desde a meia-noite. */
   setTime(readSeconds: () => number): void;
+  /** Vira o relógio de costas, com o texto gravado no rotor. */
+  setEngraving(text: string): void;
   /** Pausada, a cena só desenha quando algo muda, e muda sem transição. */
   setPaused(paused: boolean): void;
   resize(width: number, height: number): void;
@@ -79,6 +81,7 @@ export function createWatchScene(
   let size = { width: 1, height: 1 };
   let progress = 0;
   let paused = false;
+  let engraved = false;
   let onScreen = true;
   let stale = true;
   let last = 0;
@@ -96,7 +99,7 @@ export function createWatchScene(
   function place() {
     const aspect = size.width / size.height;
     const layout = layoutFor(size.width, size.height);
-    const pose = poseAt(progress, layout);
+    const pose = engraved ? ENGRAVED_POSES[layout] : poseAt(progress, layout);
     const distance = cameraDistance(pose, aspect);
     const halfHeight = distance * Math.tan((FOV * Math.PI) / 360);
     watch.setSeparation(pose.separation, pose.turn, layout);
@@ -114,7 +117,7 @@ export function createWatchScene(
     sun.position.copy(root.position).add(SUN);
     kicker.position.set(KICKER.x * (2 * pose.turn - 1), KICKER.y, KICKER.z).add(root.position);
     kicker.target.position.copy(root.position);
-    kicker.intensity = KICKER_INTENSITY * pose.separation;
+    kicker.intensity = KICKER_INTENSITY * (engraved ? 1 : pose.separation);
   }
 
   function draw(now: number) {
@@ -185,6 +188,11 @@ export function createWatchScene(
       readSeconds = read;
       change();
     },
+    setEngraving(text) {
+      engraved = true;
+      watch.engrave(text);
+      change();
+    },
     setPaused(value) {
       paused = value;
       if (paused) pointer.x = pointer.y = 0;
@@ -213,6 +221,7 @@ export function createWatchScene(
       });
       materials.stripedSteel.map?.dispose();
       for (const material of Object.values(materials)) material.dispose();
+      watch.dispose();
       environment.dispose();
       sun.dispose();
       kicker.dispose();

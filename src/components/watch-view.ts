@@ -8,7 +8,7 @@ import type { DialId } from "@/domain/dial/dials";
 import { FrameMeter } from "@/scene/frame-meter";
 import { momentAt } from "@/scene/moments";
 import type { WatchScene } from "@/scene/scene";
-import { stillSources } from "@/scene/stills";
+import { stillSources, type StillId } from "@/scene/stills";
 
 /** `loading` ainda não decidiu. `images` é definitivo, a não ser que o contexto volte. */
 export type ViewMode = "loading" | "scene" | "images";
@@ -21,9 +21,19 @@ export interface WatchView {
   resize(width: number, height: number): void;
 }
 
+interface ViewOptions {
+  readonly dial?: DialId;
+  /** Texto gravado no rotor. Com ele, o relógio aparece de costas e não segue a história. */
+  readonly engraving?: string;
+}
+
 const FADE = 350;
 
-export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => void): WatchView {
+export function createWatchView(
+  root: HTMLElement,
+  onMode: (mode: ViewMode) => void,
+  { dial: firstDial = "salmao", engraving }: ViewOptions = {},
+): WatchView {
   const canvas = root.querySelector("canvas");
   const stills = root.querySelector<HTMLElement>("[data-stills]");
   if (!canvas || !stills) throw new Error("Falta o canvas ou a imagem do relógio.");
@@ -32,20 +42,26 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
   let scene: WatchScene | undefined;
   let mode: ViewMode = "loading";
   let progress = 0;
-  let dial: DialId = "salmao";
+  let dial = firstDial;
   let paused = false;
   let read = () => 0;
   let size = { width: 1, height: 1 };
-  let wanted = "abertura salmao";
+  let wanted = `${stillId()} ${dial}`;
 
   function enter(next: ViewMode) {
     mode = next;
     onMode(mode);
   }
 
+  function stillId(): StillId {
+    return engraving === undefined ? momentAt(progress) : "costas";
+  }
+
   async function startScene() {
     try {
       const { createWatchScene } = await import("@/scene/scene");
+      // Sem a fonte carregada, o canvas gravaria com outra.
+      if (engraving !== undefined) await document.fonts.load('600 100px "Saira"', engraving);
       const created = createWatchScene(canvas as HTMLCanvasElement, { onFrame });
       scene = created;
       created.setDial(dial);
@@ -53,6 +69,7 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
       created.setPaused(paused);
       created.resize(size.width, size.height);
       created.setProgress(progress);
+      if (engraving !== undefined) created.setEngraving(engraving);
       await created.drawn;
       if (scene !== created) return;
       canvas?.setAttribute("data-shown", "");
@@ -85,15 +102,15 @@ export function createWatchView(root: HTMLElement, onMode: (mode: ViewMode) => v
   /** Troca a imagem quando muda o momento ou a cor. A nova só entra depois de carregada. */
   function showStill() {
     if (mode === "scene" || !stills) return;
-    const moment = momentAt(progress);
-    const key = `${moment} ${dial}`;
+    const id = stillId();
+    const key = `${id} ${dial}`;
     if (key === wanted) return;
     wanted = key;
 
     const picture = document.createElement("picture");
-    picture.dataset.still = moment;
+    picture.dataset.still = id;
     const image = document.createElement("img");
-    for (const { media, src, srcset, sizes, width, height } of stillSources(moment, dial)) {
+    for (const { media, src, srcset, sizes, width, height } of stillSources(id, dial)) {
       const target = media ? document.createElement("source") : image;
       if (target instanceof HTMLSourceElement) target.media = media ?? "";
       else Object.assign(target, { width, height, alt: "", src });

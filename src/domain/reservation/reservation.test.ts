@@ -6,6 +6,7 @@ import {
   confirm,
   hold,
   isActive,
+  settledStatus,
   type Reservation,
 } from "./reservation";
 
@@ -47,6 +48,13 @@ describe("prazo", () => {
       expect(isActive({ ...held, status }, START)).toBe(false);
     }
   });
+});
+
+it("a situação lida já considera o vencimento, mesmo sem ter sido gravada", () => {
+  expect(settledStatus(held, after(10 * MINUTE - 1))).toBe("held");
+  expect(settledStatus(held, after(10 * MINUTE))).toBe("expired");
+  expect(settledStatus(confirmed, after(24 * HOUR))).toBe("expired");
+  expect(settledStatus({ ...held, status: "canceled" }, after(HOUR))).toBe("canceled");
 });
 
 describe("confirmar", () => {

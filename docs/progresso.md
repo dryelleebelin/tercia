@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 8 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 9, reserva na página.
+**Situação atual:** etapas 1 a 9 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 10, refinamento.
 
 ## Portão de toda etapa
 
@@ -108,11 +108,16 @@ Medido em 31/12/2026, no PostgreSQL 18 do Docker:
 
 ### 9. Reserva na página
 
-- [ ] Grade de números, contagem, conflito e página com a gravação
-- [ ] `feat: cria painel com os cinquenta números`
-- [ ] `feat: trata número perdido na disputa`
-- [ ] `feat: grava o número no rotor`
-- [ ] `test: cobre reserva do início ao fim`
+- [x] Grade de números, contagem, conflito e página com a gravação
+- [x] `feat: cria painel com os cinquenta números`
+- [x] `feat: trata número perdido na disputa`
+- [x] `feat: grava o número no rotor`
+- [x] `test: cobre reserva do início ao fim`
+
+- Painel, página da peça no computador e no celular em `docs/comparacoes/etapa-9-reserva.png`. A gravação do SVG e a do 3D saem no mesmo lugar.
+- Playwright no Chromium: 83 de 83. WebKit e Firefox passaram com todos os testes, com a reserva, a história e as telas repetidas depois das correções.
+- Os testes de navegador usam o banco `tercia_e2e`, criado sozinho. Cada teste tem peças e endereço de rede próprios.
+- O teste do início ao fim achou um defeito real no Firefox: o clique em "Cancelar reserva" se perdia se viesse antes do script. O botão agora nasce desativado.
 
 ### 10. Refinamento
 
@@ -165,7 +170,6 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **Etiqueta "Ponteiros" de costas:** some no momento do balanço, porque o mostrador encobre os ponteiros nessa vista. As outras seis ficam.
 - **Tela baixa e larga** (celular deitado ou zoom de 200%): tem poses próprias, com o relógio ao lado do texto.
 - **Borrão do escape e do balanço:** entra a partir de 5×, e não só a 60×. A 10×, o balanço já faria 40 idas e voltas por segundo e piscaria.
-- **Botão "Reservar" e troca de cor no último momento:** entram nas etapas 9 e 6, quando tiverem função.
 - **Desenho do calibre:** além das cinco rodas da tabela, mostra a minutaria e a roda das horas, que movem o ponteiro das horas. A tabela ao lado traz os dados mesmo sem JavaScript.
 - **Dentes:** perfil cicloidal, com cruzamento de contornos testado em 400 instantes por par. O escape e a âncora também têm teste, ao longo de duas batidas.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.

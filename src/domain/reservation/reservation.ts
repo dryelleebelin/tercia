@@ -41,6 +41,12 @@ export function isActive({ status, expiresAt }: Reservation, now: Date): boolean
   return ACTIVE_STATUSES.includes(status) && now < expiresAt;
 }
 
+/** A situação de verdade agora: a gravada só muda quando alguém volta a disputar a peça. */
+export function settledStatus(reservation: Reservation, now: Date): ReservationStatus {
+  const pastDue = ACTIVE_STATUSES.includes(reservation.status) && !isActive(reservation, now);
+  return pastDue ? "expired" : reservation.status;
+}
+
 export function hold(now: Date): Reservation {
   return { status: "held", expiresAt: later(now, HOLD_TIME), confirmedAt: null };
 }

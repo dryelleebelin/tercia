@@ -6,11 +6,21 @@
  */
 import type { DialId } from "@/domain/dial/dials";
 import { MOMENTS, type MomentId } from "./moments";
-import { poseAt, type Layout, type Pose } from "./poses";
+import { ENGRAVED_POSES, poseAt, type Layout, type Pose } from "./poses";
+import { engravingArc } from "./engraving";
 import boxes from "./stills.json";
 
 /** Hora fotografada: 10:08:42. */
 export const STILL_TIME = 10 * 3600 + 8 * 60 + 42;
+
+/** Os cinco momentos da história e a peça de costas, para a página da reserva. */
+export type StillId = MomentId | "costas";
+export const STILL_IDS: readonly StillId[] = [...MOMENTS.map(({ id }) => id), "costas"];
+
+export function stillPose(still: StillId, layout: Layout): Pose {
+  const moment = MOMENTS.find(({ id }) => id === still);
+  return moment ? poseAt(moment.at, layout) : ENGRAVED_POSES[layout];
+}
 
 /** Em pé, a pulseira é outra e as camadas se separam menos. A tela baixa usa as fotos deitadas. */
 export type StillFormat = "wide" | "tall";
@@ -36,11 +46,11 @@ export interface StillBox {
 
 export function stillPath(
   format: StillFormat,
-  moment: MomentId,
+  still: StillId,
   dial: DialId,
   width: number,
 ): string {
-  return `/relogio/${format}-${moment}-${dial}-${width}.webp`;
+  return `/relogio/${format}-${still}-${dial}-${width}.webp`;
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
@@ -76,22 +86,21 @@ export const LAYOUT_MEDIA = {
   short: "(orientation: landscape) and (height < 600px)",
 } as const satisfies Partial<Record<Layout, string>>;
 
-function atMoment(layout: Layout, moment: MomentId) {
-  const { at } = MOMENTS.find(({ id }) => id === moment) ?? MOMENTS[0];
-  return { pose: poseAt(at, layout), box: boxes[stillFormat(layout)][moment] satisfies StillBox };
+function placed(layout: Layout, still: StillId): { pose: Pose; box: StillBox } {
+  return { pose: stillPose(still, layout), box: boxes[stillFormat(layout)][still] };
 }
 
 /** O que cada `source` da imagem precisa dizer, do caso mais específico para o geral. */
-export function stillSources(moment: MomentId, dial: DialId) {
+export function stillSources(still: StillId, dial: DialId) {
   return (["tall", "short", "wide"] as const).map((layout) => {
     const format = stillFormat(layout);
-    const { pose, box } = atMoment(layout, moment);
+    const { pose, box } = placed(layout, still);
     const [small, large] = STILL_WIDTHS[format];
     return {
       media: layout === "wide" ? undefined : LAYOUT_MEDIA[layout],
-      src: stillPath(format, moment, dial, small),
+      src: stillPath(format, still, dial, small),
       srcset: [small, large]
-        .map((width) => `${stillPath(format, moment, dial, width)} ${width}w`)
+        .map((width) => `${stillPath(format, still, dial, width)} ${width}w`)
         .join(", "),
       sizes: stillSizes(pose, box),
       ...imageSize(box, small),
@@ -99,13 +108,27 @@ export function stillSources(moment: MomentId, dial: DialId) {
   });
 }
 
-/** O CSS que põe a imagem de cada momento no lugar do relógio, em qualquer tela. */
-export function stillStyles(selector: (moment: MomentId) => string): string {
+/** O CSS que põe cada imagem no lugar do relógio, em qualquer tela. */
+export function stillStyles(
+  selector: (still: StillId) => string,
+  stills: readonly StillId[] = MOMENTS.map(({ id }) => id),
+): string {
   const rules = (layout: Layout) =>
-    MOMENTS.map(({ id }) => {
-      const { pose, box } = atMoment(layout, id);
-      const { left, top, width } = stillPlacement(pose, box);
-      return `${selector(id)}{left:${left};top:${top};width:${width}}`;
-    }).join("");
+    stills
+      .map((still) => {
+        const { pose, box } = placed(layout, still);
+        const { left, top, width } = stillPlacement(pose, box);
+        return `${selector(still)}{left:${left};top:${top};width:${width}}`;
+      })
+      .join("");
   return `${rules("wide")}@media ${LAYOUT_MEDIA.short}{${rules("short")}}@media ${LAYOUT_MEDIA.tall}{${rules("tall")}}`;
+}
+
+/** A gravação por cima da imagem de costas: o recorte dela e a linha de base das letras. */
+export function engravingOverlay(layout: Layout) {
+  const { pose, box } = placed(layout, "costas");
+  const path = engravingArc(pose)
+    .map(({ x, y }, i) => `${i === 0 ? "M" : "L"}${round(x)} ${round(y)}`)
+    .join("");
+  return { viewBox: `${box.left} ${box.top} ${box.width} ${box.height}`, path };
 }

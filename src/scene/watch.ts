@@ -20,6 +20,7 @@ import {
   stitches,
   strap,
 } from "./geometry/case";
+import { engravingPlate } from "./geometry/engraving";
 import { dialBack, dialRings, hand, hourFrames, inkMarks } from "./geometry/face";
 import { pin } from "./geometry/shapes";
 import { LAYER_IDS, LAYER_Z, layerOffset, type LayerId } from "./layers";
@@ -44,11 +45,16 @@ export interface Watch {
   setBlurred(blurred: boolean): void;
   /** Giro do rotor, em radianos, a partir do repouso. */
   setRotor(angle: number): void;
+  /** Grava um texto na massa do rotor. */
+  engrave(text: string): void;
+  dispose(): void;
 }
 
 export function buildWatch(materials: Materials): Watch {
   const root = new Group();
   const movement = buildMovement(materials);
+  // Só a página da reserva grava. Na história, a chapa nem é criada.
+  let engraving: ReturnType<typeof engravingPlate> | undefined;
   const layers: Record<LayerId, Group> = {
     crystal: new Group(),
     bezel: new Group(),
@@ -107,8 +113,8 @@ export function buildWatch(materials: Materials): Watch {
         });
       }
       materials.crystal.opacity = CRYSTAL_OPACITY * amount;
-      // Com a caixa fechada, o mostrador cobre o mecanismo inteiro.
-      for (const id of HIDDEN_WHEN_CLOSED) layers[id].visible = amount > 0;
+      // Com a caixa fechada, o mostrador cobre o mecanismo inteiro para quem olha de frente.
+      for (const id of HIDDEN_WHEN_CLOSED) layers[id].visible = amount > 0 || turn > 0;
     },
     setTime(time) {
       hour.rotation.z = arborAngle("hour", time);
@@ -119,6 +125,16 @@ export function buildWatch(materials: Materials): Watch {
     setBlurred: movement.setBlurred,
     setRotor(angle) {
       movement.rotor.rotation.z = angle;
+    },
+    engrave(text) {
+      if (!engraving) {
+        engraving = engravingPlate();
+        movement.rotor.add(engraving.mesh);
+      }
+      engraving.write(text);
+    },
+    dispose() {
+      engraving?.dispose();
     },
   };
 }

@@ -1,0 +1,69 @@
+---
+import ReservationPanel from "@/islands/ReservationPanel";
+import DialPicker from "./DialPicker.astro";
+---
+
+<section id="reserva" aria-labelledby="reserva-titulo">
+  <div class="intro">
+    <h2 id="reserva-titulo">Reserve o seu número</h2>
+    <div>
+      <p>
+        São 50 peças de cada cor, numeradas de 01 a 50. Escolha uma e você tem 10 minutos para
+        confirmar. Cada pessoa fica com uma peça por vez.
+      </p>
+      <p>
+        A Tércia é uma marca fictícia e esta reserva é uma demonstração. Não há venda, pagamento nem
+        pedido de dados pessoais.
+      </p>
+      <DialPicker name="reserva-cor" label="Cor da peça" />
+    </div>
+  </div>
+  <ReservationPanel client:visible={{ rootMargin: "400px" }} />
+  <noscript>
+    <p>A reserva precisa de JavaScript. O resto da página funciona sem ele.</p>
+  </noscript>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: clamp(34px, 4.5vw, 64px);
+    padding: clamp(70px, 9vw, 130px) clamp(18px, 3.2vw, 40px);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 20px clamp(30px, 6vw, 110px);
+  }
+
+  .intro > div {
+    display: grid;
+    gap: 14px;
+    max-width: 58ch;
+  }
+
+  h2 {
+    max-width: 7em;
+    font-size: clamp(36px, 4.6vw, 74px);
+    font-stretch: 78%;
+    font-weight: 600;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+  }
+
+  /* Sem JavaScript a grade nunca sairia do estado de espera. */
+  :global(html:not(.js)) :global(.panel) {
+    display: none;
+  }
+
+  @media (width < 1000px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h2 {
+      max-width: none;
+    }
+  }
+</style>
