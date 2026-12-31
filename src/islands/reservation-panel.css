@@ -41,12 +41,13 @@
   max-width: 44ch;
 }
 
+/* Vazia, continua na página: o leitor de tela só anuncia mudanças em uma região que já existia. */
 .notice:empty,
 .hint:empty {
-  display: none;
+  position: absolute;
 }
 
-.notice {
+.notice:not(:empty) {
   padding-left: 14px;
   border-left: 3px solid var(--ink);
   font-weight: 600;
