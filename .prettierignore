@@ -1,0 +1,10 @@
+dist/
+.astro/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+referencia/
+docs/
+*.md

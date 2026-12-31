@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapa 0 concluída. Próxima: etapa 1, base do projeto.
+**Situação atual:** etapa 1 pronta nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 2, calibre.
 
 ## Portão de toda etapa
 
@@ -28,11 +28,12 @@ Uma etapa só termina com tudo isto:
 
 ### 1. Base do projeto
 
-- [ ] Astro, React, TypeScript estrito, lint, formatação, Vitest, Playwright e CI com PostgreSQL
-- [ ] Regra de lint: `domain` não importa de `scene`, `server` nem `islands`
-- [ ] `chore: cria projeto Astro com TypeScript estrito`
-- [ ] `test: configura Vitest e Playwright`
-- [ ] `ci: verifica tipos, lint, testes e build`
+- [x] Astro, React, TypeScript estrito, lint, formatação, Vitest, Playwright e CI com PostgreSQL
+- [x] Regra de lint: `domain` não importa de `scene`, `server` nem `islands`
+- [x] `chore: cria projeto Astro com TypeScript estrito`
+- [x] `test: configura Vitest e Playwright`
+- [x] `ci: verifica tipos, lint, testes e build`
+- [ ] CI verde no GitHub
 
 ### 2. Calibre
 
@@ -138,6 +139,8 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 
 ## Pontos de atenção
 
+- **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
+- **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.
 - **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
 - **Eixo de escape e balanço:** o eixo fica a 0,371 do centro do balanço, cujo raio é 0,5. Ele também não pode atravessar o nível do balanço, além do nível da roda do centro.
 - **Raio da roda de escape:** a especificação dá os 20 dentes, mas não o raio. Definir na etapa 2, deixando espaço para a âncora entre o escape e o balanço.

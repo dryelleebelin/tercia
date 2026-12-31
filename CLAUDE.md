@@ -6,7 +6,14 @@ Página de lançamento de um relógio mecânico fictício, com mecanismo calcula
 
 ## Comandos
 
-O projeto ainda não tem `package.json`. A etapa 1 cria os comandos e preenche esta seção, só com o que já foi rodado.
+- `npm run dev`: servidor de desenvolvimento
+- `npm run build` e `npm run preview`: gera o site e serve o resultado
+- `npm run typecheck`, `npm run lint`, `npm run format`: tipos, lint e formatação
+- `npm test` e `npm run test:coverage`: testes de unidade, com cobertura mínima de 90% em `src/domain`
+- `npm run test:e2e`: Playwright nos três navegadores, sobre o último `build`. Para um só: `npm run test:e2e -- --project=chromium`
+- `docker compose up -d --wait`: PostgreSQL local na porta 5433 (ainda não rodado aqui, o Docker estava fechado)
+
+O portão roda, nesta ordem: `format:check`, `lint`, `typecheck`, `test:coverage`, `build` e `test:e2e`.
 
 ## Condução
 
