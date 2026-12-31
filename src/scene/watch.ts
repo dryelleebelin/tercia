@@ -32,6 +32,7 @@ const STRAP_TRAVEL = 9;
 /** Parte da abertura em que a pulseira já saiu. */
 const STRAP_GONE = 0.45;
 const CRYSTAL_OPACITY = 0.2;
+const HIDDEN_WHEN_CLOSED = ["crystal", "train", "balance", "plate", "rotor"] as const;
 
 export interface Watch {
   readonly root: Group;
@@ -99,7 +100,8 @@ export function buildWatch(materials: Materials): Watch {
         });
       }
       materials.crystal.opacity = CRYSTAL_OPACITY * amount;
-      layers.crystal.visible = amount > 0;
+      // Com a caixa fechada, o mostrador cobre o mecanismo inteiro.
+      for (const id of HIDDEN_WHEN_CLOSED) layers[id].visible = amount > 0;
     },
     setTime(time) {
       hour.rotation.z = arborAngle("hour", time);
