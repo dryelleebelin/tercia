@@ -94,7 +94,7 @@ export function buildWatch(materials: Materials): Watch {
       }
       const away = Math.min(1, amount / STRAP_GONE);
       for (const [id, halves] of Object.entries(straps)) {
-        halves.visible = id === layout && away < 1;
+        halves.visible = (id === "tall") === (layout === "tall") && away < 1;
         halves.children.forEach((half, i) => {
           half.position.y = (i === 0 ? 1 : -1) * away * away * STRAP_TRAVEL;
         });
@@ -112,7 +112,7 @@ export function buildWatch(materials: Materials): Watch {
   };
 }
 
-function strapFor(layout: Layout, materials: Materials): Group {
+function strapFor(layout: keyof typeof STRAP_BEND, materials: Materials): Group {
   const bend = STRAP_BEND[layout];
   const leather = strap(bend);
   const thread = stitches(bend);

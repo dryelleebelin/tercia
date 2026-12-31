@@ -46,7 +46,7 @@ const TRAVEL: Record<LayerId, Travel> = {
 const RIDE = 1 - Math.max(...Object.values(TRAVEL).map(({ wait }) => wait));
 
 /** Em tela em pé, a pilha é mais curta para caber na largura. */
-const REACH: Record<Layout, number> = { wide: 1, tall: 0.78 };
+const REACH: Record<Layout, number> = { wide: 1, tall: 0.78, short: 1 };
 
 /**
  * Deslocamento em z para uma abertura de 0 (fechada) a 1 (toda separada). `turn` vai de 0, de
