@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 6 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 7, imagens e versão sem 3D.
+**Situação atual:** etapas 1 a 7 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Próxima: etapa 8, reserva no servidor. A prova no banco precisa do Docker aberto.
 
 ## Portão de toda etapa
 
@@ -81,9 +81,12 @@ Uma etapa só termina com tudo isto:
 
 ### 7. Imagens e versão sem 3D
 
-- [ ] `feat: gera imagens de cada momento`
-- [ ] `feat: conta a história sem WebGL`
-- [ ] `perf: troca para imagens em aparelho lento`
+- [x] `feat: gera imagens de cada momento`
+- [x] `feat: conta a história sem WebGL`
+- [x] `perf: troca para imagens em aparelho lento`
+- São 80 arquivos: 5 momentos, 4 cores, deitada e em pé, em duas larguras. `npm run images` gera todos em cerca de 45 s e precisa rodar de novo quando a cena, as poses ou as cores mudarem.
+- Imagem e cena lado a lado em `docs/comparacoes/etapa-7-imagem-e-cena.png`. Na abertura, o desvio medido entre as duas é de no máximo 1 px.
+- `?cena=3d` e `?cena=imagens` forçam cada versão, para conferir e testar.
 
 ### 8. Reserva no servidor
 
