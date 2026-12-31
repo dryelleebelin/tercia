@@ -1,8 +1,20 @@
+/*
+ * As duas partes entram na grade da seção: o estado sob o texto, os números ao lado. O painel precisa
+ * de uma caixa, porque é ela que o Astro observa para ativá-lo.
+ */
 .panel {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 34px clamp(30px, 6vw, 110px);
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template: subgrid / subgrid;
   align-items: start;
+}
+
+.panel-status {
+  grid-area: status;
+}
+
+.panel-numbers {
+  grid-area: numbers;
 }
 
 .panel .main {
@@ -174,12 +186,6 @@
 @keyframes turn {
   to {
     rotate: 1turn;
-  }
-}
-
-@media (width < 1000px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

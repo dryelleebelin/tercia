@@ -7,7 +7,8 @@ import { useReservation } from "./useReservation";
 
 export default function ReservationPanel() {
   const root = useRef<HTMLDivElement>(null);
-  const { panel, hold, confirm, cancel, retry, expire } = useReservation(root);
+  const numbers = useRef<HTMLDivElement>(null);
+  const { panel, hold, confirm, cancel, retry, expire } = useReservation(numbers);
   const { mine, notice, taken, failed } = panel;
 
   // O botão clicado some com a mudança. O foco segue para onde a pessoa continua: o link da peça
@@ -45,16 +46,18 @@ export default function ReservationPanel() {
         )}
       </div>
 
-      {failed ? (
-        <div className="failure" role="alert">
-          <p>Não conseguimos carregar os números. O resto da página continua funcionando.</p>
-          <button type="button" className="main" onClick={retry}>
-            Tentar de novo
-          </button>
-        </div>
-      ) : (
-        <Grid panel={panel} onPick={hold} loading={taken === null} />
-      )}
+      <div className="panel-numbers" ref={numbers}>
+        {failed ? (
+          <div className="failure" role="alert">
+            <p>Não conseguimos carregar os números. O resto da página continua funcionando.</p>
+            <button type="button" className="main" onClick={retry}>
+              Tentar de novo
+            </button>
+          </div>
+        ) : (
+          <Grid panel={panel} onPick={hold} loading={taken === null} />
+        )}
+      </div>
     </div>
   );
 }
