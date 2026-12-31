@@ -131,6 +131,8 @@ export const ESCAPEMENT = {
   wheelTeeth: ESCAPE_WHEEL_TEETH,
   wheelRadius: ESCAPE_WHEEL_RADIUS,
   palletSpan: PALLET_SPAN,
+  /** Quanto a âncora gira para cada lado do meio, em radianos. */
+  lift: 0.11,
   /** Onde as tangentes à roda, nos dois pontos de contato, se cruzam. */
   palletPivot: pointToward(
     ARBORS.escape.position,

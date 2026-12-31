@@ -14,6 +14,7 @@ import {
   type ArborId,
   type GearId,
 } from "./calibre";
+import { PALLET_AXIS } from "./outline";
 
 const TURN = 2 * Math.PI;
 const BEATS_PER_SECOND = BALANCE.oscillationsPerSecond * 2;
@@ -21,17 +22,29 @@ const BEATS_PER_SECOND = BALANCE.oscillationsPerSecond * 2;
 /** Parte final de cada batida em que o escape corre de um braço da âncora para o outro. */
 const DROP = 0.25;
 
-/** O instante da batida e quanto dela já correu, de 0 (travado) a 1 (na batida seguinte). */
-function beatAt(seconds: number): { beat: number; progress: number } {
+/**
+ * O balanço cruza o centro neste ponto da batida e empurra a âncora. Ela termina de virar quando a
+ * roda de escape começa a correr, e por isso o dente nunca atravessa o rubi que o segurava.
+ */
+const UNLOCK = 0.7;
+const UNLOCK_LENGTH = 0.16;
+
+/** Quantas batidas inteiras já houve e que parte da atual já correu. */
+function beatAt(seconds: number): { beat: number; phase: number } {
   const beats = seconds * BEATS_PER_SECOND;
   const beat = Math.floor(beats);
-  const k = Math.max(0, (beats - beat - (1 - DROP)) / DROP);
-  return { beat, progress: k * k * (3 - 2 * k) };
+  return { beat, phase: beats - beat };
+}
+
+/** De 0 a 1 entre dois pontos da batida, sem tranco nas pontas. */
+function ease(phase: number, from: number, to: number): number {
+  const k = Math.min(1, Math.max(0, (phase - from) / (to - from)));
+  return k * k * (3 - 2 * k);
 }
 
 export function arborAngle(arbor: ArborId, seconds: number): number {
-  const { beat, progress } = beatAt(seconds);
-  const hours = (beat + progress) / BEATS_PER_SECOND / 3600;
+  const { beat, phase } = beatAt(seconds);
+  const hours = (beat + ease(phase, 1 - DROP, 1)) / BEATS_PER_SECOND / 3600;
   return -turnsPerHour(arbor) * hours * TURN;
 }
 
@@ -68,26 +81,23 @@ export function gearAngle(gear: GearId, seconds: number): number {
   return MOUNTS[gear] + arborAngle(GEARS[gear].arbor, seconds);
 }
 
-/** Direção do escape para a âncora, a linha de simetria dos dois braços. */
-const PALLET_AXIS = Math.atan2(
-  ESCAPEMENT.palletPivot.y - ARBORS.escape.position.y,
-  ESCAPEMENT.palletPivot.x - ARBORS.escape.position.x,
-);
-
 /** Ângulo da ponta de um dente do escape. No tempo zero, um dente descansa no braço de entrada. */
 export function escapeWheelAngle(seconds: number): number {
   return PALLET_AXIS - ESCAPEMENT.palletSpan / 2 + arborAngle("escape", seconds);
 }
 
-/** De que lado está a âncora: 1 segura pelo braço de entrada, -1 pelo de saída. */
-export function leverSide(seconds: number): number {
-  const { beat, progress } = beatAt(seconds);
-  const side = beat % 2 === 0 ? 1 : -1;
-  return side * (1 - 2 * progress);
+/** Giro da âncora a partir do meio do curso. Negativo segura pela entrada, positivo pela saída. */
+export function leverAngle(seconds: number): number {
+  const { beat, phase } = beatAt(seconds);
+  const turned = ease(phase, UNLOCK - UNLOCK_LENGTH / 2, UNLOCK + UNLOCK_LENGTH / 2);
+  const side = beat % 2 === 0 ? -1 : 1;
+  return side * ESCAPEMENT.lift * (1 - 2 * turned);
 }
 
+/** Giro do balanço a partir do repouso, quando o pino dele aponta para a âncora. */
 export function balanceAngle(seconds: number): number {
-  return BALANCE.amplitude * Math.sin(seconds * BALANCE.oscillationsPerSecond * TURN);
+  const sinceUnlock = seconds - UNLOCK / BEATS_PER_SECOND;
+  return -BALANCE.amplitude * Math.sin(sinceUnlock * BALANCE.oscillationsPerSecond * TURN);
 }
 
 export interface HandAngles {
