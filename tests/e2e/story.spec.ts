@@ -107,7 +107,10 @@ test("o foco em um controle escondido leva até o momento dele", async ({ page }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
   await page.getByRole("radio", { name: "1×", exact: true }).focus();
-  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1");
+  // O mesmo prazo de goTo: a rolagem amortecida é lenta sem placa de vídeo.
+  await expect(page.locator('[data-moment="camadas"]')).toHaveCSS("opacity", "1", {
+    timeout: 30_000,
+  });
 });
 
 test("com movimento reduzido, começa pausada e troca as poses sem transição", async ({ page }) => {
