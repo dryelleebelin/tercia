@@ -5,6 +5,9 @@ import { SCREENS, boxes } from "./screens";
 const SALMON = [242, 160, 140] as const;
 const MOMENTS = ["abertura", "mostrador", "camadas", "balanco", "cores"] as const;
 type Moment = (typeof MOMENTS)[number];
+const CI = Boolean(process.env.CI);
+/** A rolagem amortecida leva até dez quadros para assentar. No CI, cada um pode levar segundos. */
+const SETTLE = CI ? 90_000 : 30_000;
 
 async function open(page: Page) {
   await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
@@ -17,9 +20,8 @@ async function goTo(page: Page, moment: Moment) {
   await page.evaluate((id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
   }, moment);
-  // Sem placa de vídeo, a rolagem amortecida leva vários segundos para assentar.
   await expect(page.locator(`[data-moment="${moment}"]`)).toHaveCSS("opacity", "1", {
-    timeout: 30_000,
+    timeout: SETTLE,
   });
 }
 
@@ -80,6 +82,7 @@ for (const [width, height] of SCREENS) {
 }
 
 test("a rolagem vai, volta e salta sem deixar texto preso", async ({ page }) => {
+  test.slow(CI, "São doze saltos, sem placa de vídeo");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
   for (const moment of [...MOMENTS, ...MOMENTS.toReversed(), "cores", "abertura"] as const) {
