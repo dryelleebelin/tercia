@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 10 prontas, com o CI verde no GitHub. Em andamento: etapa 11. Falta pôr no ar, com a Neon e a Vercel, depois do ok da Dryelle.
+**Situação atual:** no ar em https://tercia-three.vercel.app. Falta o teste da Dryelle em um celular real e, depois dele, a marca `v1.0.0`.
 
 ## Portão de toda etapa
 
@@ -140,13 +140,13 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 
 ### 11. Publicação
 
-- [x] README com GIF da caixa abrindo e o desenho do calibre (falta o link do site, que depende da publicação)
-- [ ] Deploy e reserva de teste no endereço público
-- [ ] Relatório final: cada critério, a prova e o que ficou sem verificar
+- [x] README com GIF da caixa abrindo e o desenho do calibre, com o link do site
+- [x] Deploy e reserva de teste no endereço público
+- [x] Relatório final: cada critério, a prova e o que ficou sem verificar
 - [x] Roteiro de 5 minutos para o teste em celular real, em `docs/roteiro-celular.md`
 - [x] `docs: escreve README com decisões e limites`
-- [ ] `chore: prepara versão 1.0.0`
-- [ ] Marca `v1.0.0`
+- [x] `chore: prepara versão 1.0.0`
+- [ ] Marca `v1.0.0`, depois do teste em celular
 
 ## Depende da Dryelle
 
@@ -154,7 +154,7 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 - [x] Testar o site nesta máquina e dar o ok para o GitHub, em 01/01/2027
 - [x] Repositório público no GitHub: https://github.com/dryelleebelin/tercia
 - [x] Docker aberto, na etapa 8
-- [ ] Banco na Neon e projeto na Vercel, na etapa 11
+- [x] Banco na Neon e projeto na Vercel, na etapa 11
 - [ ] Teste em um celular simples, na etapa 11
 
 ## Fora do escopo
@@ -197,52 +197,54 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 
 ## Critérios de conclusão
 
+A prova de cada um está em [relatorio.md](relatorio.md). Os três em aberto estão provados só em parte.
+
 ### Funcionalidade
 
-- [ ] O relógio marca a hora local da pessoa, com diferença menor que 1 segundo, e continua certo depois de a aba ficar escondida por 10 minutos.
-- [ ] De perto, nenhum dente atravessa outro, em 1×, 10× e 60×.
-- [ ] A rolagem funciona para frente, para trás, rápida e aos saltos, sem texto preso na tela.
-- [ ] Nenhuma etiqueta cobre texto, peça ou outra etiqueta nos sete tamanhos de tela pedidos na seção 3.
-- [ ] A reserva completa funciona no endereço público, da escolha ao número gravado.
-- [ ] O teste de disputa passa 20 vezes seguidas em um PostgreSQL de verdade.
-- [ ] Sem WebGL, a pessoa entende o relógio, usa o desenho do calibre e reserva.
-- [ ] Está claro que a marca é fictícia e que a reserva é uma demonstração.
+- [x] O relógio marca a hora local da pessoa, com diferença menor que 1 segundo, e continua certo depois de a aba ficar escondida por 10 minutos.
+- [x] De perto, nenhum dente atravessa outro, em 1×, 10× e 60×.
+- [x] A rolagem funciona para frente, para trás, rápida e aos saltos, sem texto preso na tela.
+- [x] Nenhuma etiqueta cobre texto, peça ou outra etiqueta nos sete tamanhos de tela pedidos na seção 3.
+- [x] A reserva completa funciona no endereço público, da escolha ao número gravado.
+- [x] O teste de disputa passa 20 vezes seguidas em um PostgreSQL de verdade.
+- [x] Sem WebGL, a pessoa entende o relógio, usa o desenho do calibre e reserva.
+- [x] Está claro que a marca é fictícia e que a reserva é uma demonstração.
 
 ### Desempenho
 
 - [ ] Lighthouse no celular, no endereço público: desempenho 85+, acessibilidade 100, boas práticas 95+ e SEO 100.
-- [ ] A imagem do relógio aparece em até 2,5 s, e o 3D entra depois, sem salto nem piscada.
+- [x] A imagem do relógio aparece em até 2,5 s, e o 3D entra depois, sem salto nem piscada.
 - [ ] 60 quadros por segundo em computador comum e pelo menos 30 em celular simples. Abaixo disso, a versão com imagens entra sozinha.
-- [ ] No máximo 70 desenhos por quadro com a caixa aberta, com o número medido no relatório.
+- [x] No máximo 70 desenhos por quadro com a caixa aberta, com o número medido no relatório.
 
 ### Qualidade visual
 
-- [ ] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou.
-- [ ] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor.
-- [ ] Ícone do site, título, descrição e imagem de compartilhamento próprios.
+- [x] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou.
+- [x] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor.
+- [x] Ícone do site, título, descrição e imagem de compartilhamento próprios.
 
 ### Responsividade
 
-- [ ] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%.
+- [x] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%.
 
 ### Acessibilidade (WCAG 2.2 AA)
 
-- [ ] Tudo funciona só com o teclado, com foco visível e ordem lógica.
-- [ ] Zero violação do axe em todas as telas e estados principais.
-- [ ] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor.
+- [x] Tudo funciona só com o teclado, com foco visível e ordem lógica.
+- [x] Zero violação do axe em todas as telas e estados principais.
+- [x] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor.
 - [ ] Mudanças importantes são anunciadas ao leitor de tela, e `prefers-reduced-motion` é respeitado.
 
 ### Código e testes
 
-- [ ] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console.
-- [ ] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste.
-- [ ] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular.
-- [ ] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
+- [x] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console.
+- [x] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste.
+- [x] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular.
+- [x] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
 
 ### Entrega
 
-- [ ] No ar na Vercel, com o fluxo principal testado no endereço público.
-- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
-- [ ] Nenhum segredo no histórico do Git.
+- [x] No ar na Vercel, com o fluxo principal testado no endereço público.
+- [x] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
+- [x] Nenhum segredo no histórico do Git.
 
 **Relatório final:** uma tabela com cada critério, a prova (comando, número ou captura) e o que ficou sem verificar. Só diga que está concluído se todos tiverem prova. O teste em celular real é meu: me passe um roteiro de 5 minutos.
