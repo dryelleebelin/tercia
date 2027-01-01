@@ -1,7 +1,7 @@
 {
   "name": "tercia",
   "description": "Página de lançamento de um relógio mecânico fictício, com mecanismo calculado, cena 3D e reserva de números.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
