@@ -21,6 +21,8 @@ export default defineConfig({
   // No CI não há placa de vídeo, e com movimento um quadro chega a levar mais de um segundo.
   timeout: ci ? 180_000 : 60_000,
   expect: { timeout: ci ? 20_000 : 5_000 },
+  // Duas cenas 3D ao mesmo tempo disputam o processador do CI, e os testes estouram o prazo.
+  workers: ci ? 1 : undefined,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
