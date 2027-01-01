@@ -2,6 +2,8 @@
 
 Página de lançamento de um relógio mecânico fictício. O fundo tem a cor do mostrador, então a tela inteira é o relógio. A rolagem abre a caixa, separa o mecanismo em camadas e fecha tudo de novo. No fim, a pessoa escolhe a cor e reserva um número de uma série limitada.
 
+**No ar:** https://tercia-three.vercel.app
+
 ![A caixa do relógio abrindo com a rolagem](docs/readme/caixa-abrindo.gif)
 
 **A marca é fictícia e a reserva é uma demonstração.** Não há venda, pagamento nem pedido de dados pessoais.
@@ -82,6 +84,7 @@ O passo a passo para pôr no ar está em [docs/publicacao.md](docs/publicacao.md
 - O endereço de rede é guardado só como HMAC e apagado depois de 1 hora. A limpeza acontece quando alguém lê ou reserva: sem nenhum acesso, o registro fica até o próximo.
 - Uma peça por visitante vale por navegador. Quem apaga o cookie ou troca de navegador pode reservar outra.
 - A reserva confirmada vale 24 horas e depois o número volta, para a demonstração não esgotar.
+- No Lighthouse de celular, o site no ar tira 100 nas quatro notas quando o aparelho não tem placa de vídeo, porque a página fica nas imagens. Com placa, o 3D entra durante a medição: desempenho 75 e 86 em duas rodadas.
 - O Firefox mostra dois avisos de desempenho no console, vindos do Three.js 0.188. Eles não mudam a imagem.
 
 ## Projetos parecidos
