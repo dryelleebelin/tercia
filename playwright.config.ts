@@ -11,8 +11,6 @@ const gpu =
   process.platform === "win32" && !ci
     ? { launchOptions: { args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] } }
     : {};
-/** Sem placa de vídeo, o Firefox no Linux recusa o WebGL se ninguém insistir. */
-const firefox = ci ? { launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } } } : {};
 const desktop = { width: 1280, height: 900 };
 const phone = { width: 390, height: 800 };
 
@@ -44,13 +42,13 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], ...gpu, viewport: desktop } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"], ...firefox, viewport: desktop } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: desktop } },
     { name: "webkit", use: { ...devices["Desktop Safari"], viewport: desktop } },
     { name: "chromium-celular", use: { ...devices["Pixel 7"], ...gpu, viewport: phone } },
     // O Firefox não emula aparelho móvel no Playwright: aqui valem a largura e o toque.
     {
       name: "firefox-celular",
-      use: { ...devices["Desktop Firefox"], ...firefox, viewport: phone, hasTouch: true },
+      use: { ...devices["Desktop Firefox"], viewport: phone, hasTouch: true },
     },
     { name: "webkit-celular", use: { ...devices["iPhone 15"], viewport: phone } },
   ],

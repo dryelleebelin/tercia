@@ -76,7 +76,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npx playwright test --project=${{ matrix.browser }}${{ matrix.screen }}
+      # No Linux, sem nenhuma tela, o Firefox recusa o WebGL. O xvfb dá a ele uma tela virtual.
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npx playwright test --project=${{ matrix.browser }}${{ matrix.screen }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
