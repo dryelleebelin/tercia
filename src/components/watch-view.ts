@@ -203,11 +203,19 @@ function webgl(attributes?: WebGLContextAttributes): WebGL2RenderingContext | nu
   return document.createElement("canvas").getContext("webgl2", attributes);
 }
 
-/** Alguns navegadores concedem o contexto por software sem avisar. O nome de quem desenha entrega. */
+/**
+ * Alguns navegadores concedem o contexto por software sem avisar. O nome de quem desenha entrega.
+ *
+ * O Firefox já diz o nome em `RENDERER` e avisa no console quando alguém usa a extensão. Os outros
+ * respondem só "WebKit WebGL" e precisam dela.
+ */
 function isSoftware(context: WebGL2RenderingContext): boolean {
-  const info = context.getExtension("WEBGL_debug_renderer_info");
-  const renderer: unknown = context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER);
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(renderer));
+  let renderer = String(context.getParameter(context.RENDERER));
+  if (renderer === "WebKit WebGL") {
+    const info = context.getExtension("WEBGL_debug_renderer_info");
+    if (info) renderer = String(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  }
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
 }
 
 /** Espera a primeira pintura para a cena não disputar com o texto e a imagem. */
