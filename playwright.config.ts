@@ -22,7 +22,7 @@ export default defineConfig({
   timeout: ci ? 180_000 : 60_000,
   expect: { timeout: ci ? 20_000 : 5_000 },
   // Duas cenas 3D ao mesmo tempo disputam o processador do CI, e os testes estouram o prazo.
-  workers: ci ? 1 : undefined,
+  workers: ci ? 1 : "50%",
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
