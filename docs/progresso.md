@@ -140,11 +140,11 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 
 ### 11. Publicação
 
-- [ ] README com vídeo curto ou GIF da caixa abrindo e o desenho do calibre
+- [x] README com GIF da caixa abrindo e o desenho do calibre (falta o link do site, que depende da publicação)
 - [ ] Deploy e reserva de teste no endereço público
 - [ ] Relatório final: cada critério, a prova e o que ficou sem verificar
-- [ ] Roteiro de 5 minutos para o teste em celular real
-- [ ] `docs: escreve README com decisões e limites`
+- [x] Roteiro de 5 minutos para o teste em celular real, em `docs/roteiro-celular.md`
+- [x] `docs: escreve README com decisões e limites`
 - [ ] `chore: prepara versão 1.0.0`
 - [ ] Marca `v1.0.0`
 
