@@ -43,8 +43,8 @@ Medido em 31/12/2026 e 01/01/2027, em um notebook com i5-1235U e 8 GB de memóri
 |---|---|---|
 | Tipos estritos, sem sobra e sem aviso no console | `typecheck` e `lint` sem erro nem aviso, sem `any`. O Firefox mostra dois avisos vindos de dentro do Three.js 0.188 | Provado, com essa exceção |
 | 90% de linhas nas regras de negócio | 99,74%, com 262 testes de unidade e 32 no banco | Provado |
-| Playwright nos três navegadores | Chromium 97 de 97 no código final. WebKit e Firefox: rodada completa e repetição dos arquivos afetados pelas últimas correções | Provado |
-| GitHub Actions verde | Depende do repositório | **Falta** |
+| Playwright nos três navegadores | No GitHub, Chromium, Firefox e WebKit: 53 testes no computador e 44 no celular em cada um, sem segunda tentativa. O Firefox, que era instável, passou mais três rodadas em cada tamanho | Provado |
+| GitHub Actions verde | [Verificação](https://github.com/dryelleebelin/tercia/actions/workflows/ci.yml): formato, tipos, lint, testes, build e os três navegadores | Provado |
 | No ar na Vercel | Depende das contas | **Falta** |
 | README completo | [README.md](../README.md) | Pronto. O link do site entra depois da publicação |
 | Nenhum segredo no histórico | Busca no histórico inteiro por chaves e senhas: só as do banco local, que valem apenas nesta máquina e no CI | Provado |
