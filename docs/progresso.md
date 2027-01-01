@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 10 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 11. O README vem primeiro; o envio e a publicação esperam o teste da Dryelle.
+**Situação atual:** etapas 1 a 10 prontas, com o CI verde no GitHub. Em andamento: etapa 11. Falta pôr no ar, com a Neon e a Vercel, depois do ok da Dryelle.
 
 ## Portão de toda etapa
 
@@ -33,7 +33,7 @@ Uma etapa só termina com tudo isto:
 - [x] `chore: cria projeto Astro com TypeScript estrito`
 - [x] `test: configura Vitest e Playwright`
 - [x] `ci: verifica tipos, lint, testes e build`
-- [ ] CI verde no GitHub
+- [x] CI verde no GitHub, em 01/01/2027
 
 ### 2. Calibre
 
@@ -151,8 +151,8 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 ## Depende da Dryelle
 
 - [x] Ok do plano
-- [ ] Testar o site nesta máquina e dar o ok. **Nada vai para o GitHub nem para a Vercel antes disso** (pedido em 31/12/2026)
-- [ ] Repositório vazio no GitHub, no fim da etapa 1
+- [x] Testar o site nesta máquina e dar o ok para o GitHub, em 01/01/2027
+- [x] Repositório público no GitHub: https://github.com/dryelleebelin/tercia
 - [x] Docker aberto, na etapa 8
 - [ ] Banco na Neon e projeto na Vercel, na etapa 11
 - [ ] Teste em um celular simples, na etapa 11
@@ -175,6 +175,7 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 
 - **Cor do mostrador:** ele é um recorte transparente no canvas e mostra o fundo da própria página. A igualdade é por construção, e um teste confere o pixel nos três navegadores.
 - **Luz do aço:** testei uma iluminação de estúdio própria e descartei, porque o aço perdia as transições da referência. Ficou o `RoomEnvironment`, como no protótipo.
+- **3D sem placa de vídeo no CI:** os testes usam `fixDate`, e não `page.clock`, que troca o `requestAnimationFrame` por um temporizador e enche a fila de quadros. O Firefox roda com `xvfb-run`, porque sem tela ele recusa o WebGL no Linux. Vai um teste por vez, porque duas cenas disputam o processador.
 - **Avisos no console do Firefox:** dois, ambos de dentro do three 0.188 (níveis do cubo de ambiente e filtro da sombra). São avisos do navegador sobre desempenho, sem efeito na imagem. O teste libera só essas duas mensagens. Conferir ao atualizar o three.
 - **Sem placa de vídeo:** quando quem desenha é o processador, a página fica nas imagens e nem baixa a cena. Os testes da cena usam `?cena=3d`.
 - **Tempo para abrir a cena:** cerca de 0,5 s com placa de vídeo e 2,5 s por software, medidos nesta máquina.
