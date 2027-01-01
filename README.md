@@ -75,6 +75,8 @@ Os testes de banco e de navegador precisam do Docker aberto. Na primeira vez, in
 
 `npm run images` gera de novo as imagens prontas, depois de mudar a cena, as poses ou as cores.
 
+O passo a passo para pôr no ar está em [docs/publicacao.md](docs/publicacao.md).
+
 ## Limites conhecidos
 
 - O endereço de rede é guardado só como HMAC e apagado depois de 1 hora. A limpeza acontece quando alguém lê ou reserva: sem nenhum acesso, o registro fica até o próximo.
