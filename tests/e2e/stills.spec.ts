@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { offsetBetween } from "./pixels";
+import { fixDate } from "./time";
 
 const story = (page: Page) => page.locator("[data-story]");
 const still = (page: Page) => page.locator("[data-still]:not([data-entering]) img");
@@ -46,7 +47,7 @@ test("a imagem chega no HTML, antes de qualquer script", async ({ browser }) => 
 });
 
 test("a cena entra no lugar da imagem sem salto", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
+  await fixDate(page, "2026-12-31T10:08:42-03:00");
 
   await page.goto("/?cena=imagens");
   await expectStill(page, "abertura", "salmao");

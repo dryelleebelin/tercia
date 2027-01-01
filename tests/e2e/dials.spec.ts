@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { DIALS } from "../../src/domain/dial/dials";
 import { colorsAt } from "./pixels";
+import { fixDate } from "./time";
 
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
@@ -11,7 +12,7 @@ const picker = (page: Page) => page.getByRole("radiogroup", { name: "Cor do most
 
 async function open(page: Page) {
   // Hora fixa: o ponto medido no mostrador precisa ficar longe dos ponteiros.
-  await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
+  await fixDate(page, "2026-12-31T10:08:42-03:00");
   await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {

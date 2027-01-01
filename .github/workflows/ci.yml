@@ -46,13 +46,14 @@ jobs:
       - run: npm run build
 
   navegadores:
-    name: Playwright no ${{ matrix.browser }}
+    name: Playwright em ${{ matrix.browser }}${{ matrix.screen }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        screen: ["", "-celular"]
     services:
       postgres:
         image: postgres:18-alpine
@@ -75,10 +76,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npx playwright test --project=${{ matrix.browser }} --project=${{ matrix.browser }}-celular
+      # No Linux, sem nenhuma tela, o Firefox recusa o WebGL. O xvfb dá a ele uma tela virtual.
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npx playwright test --project=${{ matrix.browser }}${{ matrix.screen }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-${{ matrix.browser }}
+          name: playwright-${{ matrix.browser }}${{ matrix.screen }}
           path: playwright-report
           retention-days: 7

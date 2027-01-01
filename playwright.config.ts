@@ -2,13 +2,13 @@ import { defineConfig, devices } from "@playwright/test";
 import { DATABASE_URL } from "./tests/e2e/database";
 
 const port = 4321;
+const ci = Boolean(process.env.CI);
 /**
  * O Chromium de teste desenha 3D por software. No Windows ele aceita usar a placa de vídeo, e os
- * testes ficam várias vezes mais rápidos. Sem placa, como no CI, um
- * quadro leva meio segundo, e por isso o tempo limite é de um minuto.
+ * testes ficam várias vezes mais rápidos. Com `CI=1`, ele repete aqui o que acontece no CI.
  */
 const gpu =
-  process.platform === "win32"
+  process.platform === "win32" && !ci
     ? { launchOptions: { args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] } }
     : {};
 const desktop = { width: 1280, height: 900 };
@@ -18,10 +18,14 @@ export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/database.ts",
   fullyParallel: true,
-  timeout: 60_000,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // No CI não há placa de vídeo, e com movimento um quadro chega a levar mais de um segundo.
+  timeout: ci ? 180_000 : 60_000,
+  expect: { timeout: ci ? 20_000 : 5_000 },
+  // Duas cenas 3D ao mesmo tempo disputam o processador do CI, e os testes estouram o prazo.
+  workers: ci ? 1 : "50%",
+  forbidOnly: ci,
+  retries: ci ? 1 : 0,
+  reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${port}`,
     locale: "pt-BR",
@@ -36,7 +40,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     // Só para testes: o banco local e uma chave que não protege nada.
     env: { DATABASE_URL, ADDRESS_HMAC_KEY: "chave-so-para-os-testes-de-navegador" },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !ci,
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], ...gpu, viewport: desktop } },
