@@ -30,7 +30,9 @@ describe("caixa fechada", () => {
   });
 
   it("o mecanismo cabe entre o mostrador e o fundo", () => {
-    const train = trainParts().flatMap(({ brass, steel }) => [brass, steel].filter((g) => !!g));
+    const train = [...trainParts()].flatMap(({ brass, steel }) =>
+      [brass, steel].filter((g) => !!g),
+    );
     expect(extent("train", train).front).toBeLessThan(extent("bezel", [bezel()]).front);
     expect(extent("balance", Object.values(balance())).back).toBeGreaterThan(rotor.front);
   });

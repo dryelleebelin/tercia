@@ -20,6 +20,7 @@ import {
   stitches,
   strap,
 } from "./geometry/case";
+import { breathe } from "./breathe";
 import { engravingPlate } from "./geometry/engraving";
 import { dialBack, dialRings, hand, hourFrames, inkMarks } from "./geometry/face";
 import { pin } from "./geometry/shapes";
@@ -50,9 +51,10 @@ export interface Watch {
   dispose(): void;
 }
 
-export function buildWatch(materials: Materials): Watch {
+export async function buildWatch(materials: Materials): Promise<Watch> {
   const root = new Group();
-  const movement = buildMovement(materials);
+  const movement = await buildMovement(materials);
+  await breathe();
   // Só a página da reserva grava. Na história, a chapa nem é criada.
   let engraving: ReturnType<typeof engravingPlate> | undefined;
   const layers: Record<LayerId, Group> = {
@@ -74,6 +76,7 @@ export function buildWatch(materials: Materials): Watch {
   );
   const straps = { wide: strapFor("wide", materials), tall: strapFor("tall", materials) };
   layers.case.add(straps.wide, straps.tall);
+  await breathe();
   layers.bezel.add(new Mesh(bezel(), materials.polishedSteel));
   layers.crystal.add(new Mesh(crystal(), materials.crystal));
 
@@ -87,6 +90,7 @@ export function buildWatch(materials: Materials): Watch {
     instances(inkMarks(), materials.ink),
   );
 
+  await breathe();
   const hour = castsShadow(hand(0.92, 0.056, 0.105, 0.03), materials.ink, -0.015);
   const minute = castsShadow(hand(1.4, 0.043, 0.09, 0.03), materials.ink, 0.03);
   const seconds = castsShadow(hand(0.36, 0.014, 0.045, 0.02), materials.seconds, -0.07);

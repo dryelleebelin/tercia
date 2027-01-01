@@ -11,6 +11,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DIALS, type DialId } from "@/domain/dial/dials";
+import { breathe } from "./breathe";
 import { createMaterials, createTints } from "./materials";
 import { ENGRAVED_POSES, FOV, cameraDistance, layoutFor, poseAt } from "./poses";
 import { ROTOR_SWAY } from "./projection";
@@ -54,10 +55,10 @@ interface SceneOptions {
   readonly onFrame?: (now: number | undefined) => void;
 }
 
-export function createWatchScene(
+export async function createWatchScene(
   canvas: HTMLCanvasElement,
   { overscan = 0, onFrame }: SceneOptions = {},
-): WatchScene {
+): Promise<WatchScene> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.toneMapping = NeutralToneMapping;
@@ -71,12 +72,16 @@ export function createWatchScene(
   scene.environment = environment.texture;
   scene.environmentIntensity = 1.05;
 
+  await breathe();
+
   const materials = createMaterials();
   const tints = createTints(materials);
-  const watch = buildWatch(materials);
+  const watch = await buildWatch(materials);
   const sun = createSun();
   const kicker = new DirectionalLight("#ffffff", 0);
   scene.add(watch.root, sun, sun.target, kicker, kicker.target);
+  // A placa compila em paralelo, já com os materiais das camadas ainda escondidas.
+  await renderer.compileAsync(scene, camera);
 
   let size = { width: 1, height: 1 };
   let progress = 0;

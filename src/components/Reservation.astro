@@ -6,17 +6,15 @@ import DialPicker from "./DialPicker.astro";
 <section id="reserva" aria-labelledby="reserva-titulo">
   <div class="intro">
     <h2 id="reserva-titulo">Reserve o seu número</h2>
-    <div>
-      <p>
-        São 50 peças de cada cor, numeradas de 01 a 50. Escolha uma e você tem 10 minutos para
-        confirmar. Cada pessoa fica com uma peça por vez.
-      </p>
-      <p>
-        A Tércia é uma marca fictícia e esta reserva é uma demonstração. Não há venda, pagamento nem
-        pedido de dados pessoais.
-      </p>
-      <DialPicker name="reserva-cor" label="Cor da peça" />
-    </div>
+    <p>
+      São 50 peças de cada cor, numeradas de 01 a 50. Escolha uma e você tem 10 minutos para
+      confirmar. Cada pessoa fica com uma peça por vez.
+    </p>
+    <p>
+      A Tércia é uma marca fictícia e esta reserva é uma demonstração. Não há venda, pagamento nem
+      pedido de dados pessoais.
+    </p>
+    <DialPicker name="reserva-cor" label="Cor da peça" />
   </div>
   <ReservationPanel client:visible={{ rootMargin: "400px" }} />
   <noscript>
@@ -27,20 +25,19 @@ import DialPicker from "./DialPicker.astro";
 <style>
   section {
     display: grid;
-    gap: clamp(34px, 4.5vw, 64px);
+    grid-template: "intro numbers" auto "status numbers" 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: 26px clamp(30px, 6vw, 110px);
+    align-items: start;
     padding: clamp(70px, 9vw, 130px) clamp(18px, 3.2vw, 40px);
   }
 
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 20px clamp(30px, 6vw, 110px);
-  }
-
-  .intro > div {
-    display: grid;
+    grid-area: intro;
+    /* O painel ocupa a seção inteira e ficaria por cima da escolha da cor. */
+    z-index: 1;
     gap: 14px;
-    max-width: 58ch;
+    max-width: 48ch;
   }
 
   h2 {
@@ -58,8 +55,8 @@ import DialPicker from "./DialPicker.astro";
   }
 
   @media (width < 1000px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr);
+    section {
+      grid-template: "intro" auto "status" auto "numbers" auto / minmax(0, 1fr);
     }
 
     h2 {

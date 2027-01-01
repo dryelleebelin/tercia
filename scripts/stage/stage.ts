@@ -25,7 +25,7 @@ const canvas = document.querySelector("canvas");
 if (!canvas) throw new Error("O palco precisa de um canvas.");
 
 const overscan = Number(new URLSearchParams(location.search).get("overscan"));
-const scene = createWatchScene(canvas, { overscan });
+const scene = await createWatchScene(canvas, { overscan });
 scene.setPaused(true);
 
 window.pose = async ({ progress, dial, seconds, transparent = false }) => {

@@ -24,7 +24,7 @@ export function useReservation(watched: React.RefObject<HTMLElement | null>): Re
     () => "salmao",
   );
   const [panel, dispatch] = useReducer(reduce, dial, initialPanel);
-  // Muda a cada ação. A grade pedida antes de uma ação chega velha e é descartada.
+  // Muda no começo e no fim de cada ação. A grade pedida antes ou durante chega velha e é descartada.
   const generation = useRef(0);
   const busy = useRef(false);
 
@@ -41,6 +41,12 @@ export function useReservation(watched: React.RefObject<HTMLElement | null>): Re
     dispatch({ type: "dial", dial });
     void refresh();
   }, [dial, refresh]);
+
+  // A cor pode mudar no meio de uma ação, e a grade pedida no fim dela é a da cor nova.
+  const latestRefresh = useRef(refresh);
+  useEffect(() => {
+    latestRefresh.current = refresh;
+  }, [refresh]);
 
   // Só atualiza com a grade na tela e a aba à frente.
   useEffect(() => {
@@ -78,6 +84,8 @@ export function useReservation(watched: React.RefObject<HTMLElement | null>): Re
       await run();
     } finally {
       busy.current = false;
+      generation.current++;
+      void latestRefresh.current();
     }
   }
 

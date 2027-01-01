@@ -1,7 +1,7 @@
 /** Monta as peças do mecanismo em grupos que giram pelo calibre. */
 import { Group, Mesh } from "three";
 import { arborAngle, balanceAngle, leverAngle } from "@/domain/calibre/angles";
-import { ARBORS, BALANCE, ESCAPEMENT, type Point } from "@/domain/calibre/calibre";
+import { ARBORS, BALANCE, ESCAPEMENT, type ArborId, type Point } from "@/domain/calibre/calibre";
 import {
   balance,
   blurredParts,
@@ -11,6 +11,7 @@ import {
   rotorParts,
   trainParts,
 } from "./geometry/movement";
+import { breathe } from "./breathe";
 import type { Materials } from "./materials";
 
 export interface Movement {
@@ -26,12 +27,14 @@ export interface Movement {
 /** Quanto a espiral abre e fecha quando o balanço gira um radiano. */
 const BREATH = 0.03;
 
-export function buildMovement(materials: Materials): Movement {
-  const arbors = trainParts().map(({ arbor, brass, steel }) => {
+export async function buildMovement(materials: Materials): Promise<Movement> {
+  const arbors: { arbor: ArborId; group: Group }[] = [];
+  for (const { arbor, brass, steel } of trainParts()) {
     const group = groupAt(ARBORS[arbor].position);
     if (brass) group.add(new Mesh(brass, materials.brass));
-    return { arbor, group: group.add(new Mesh(steel, materials.brushedSteel)) };
-  });
+    arbors.push({ arbor, group: group.add(new Mesh(steel, materials.brushedSteel)) });
+    await breathe();
+  }
 
   const leverParts = lever();
   const leverGroup = groupAt(ESCAPEMENT.palletPivot).add(
@@ -39,6 +42,7 @@ export function buildMovement(materials: Materials): Movement {
     new Mesh(leverParts.ruby, materials.ruby),
   );
 
+  await breathe();
   const balanceParts = balance();
   const balanceGroup = groupAt(BALANCE.position).add(
     new Mesh(balanceParts.brass, materials.brass),
@@ -48,6 +52,7 @@ export function buildMovement(materials: Materials): Movement {
   const hairspring = new Mesh(balanceParts.hairspring, materials.blueSteel);
   hairspring.position.set(BALANCE.position.x, BALANCE.position.y, 0);
 
+  await breathe();
   const escape = groupAt(ARBORS.escape.position).add(
     new Mesh(escapeWheel(), materials.brushedSteel),
   );
@@ -63,7 +68,9 @@ export function buildMovement(materials: Materials): Movement {
   escapeBlur.visible = balanceBlur.visible = false;
   let isBlurred = false;
 
+  await breathe();
   const plate = plateParts();
+  await breathe();
   const rotor = rotorParts();
   return {
     train: new Group().add(...arbors.map(({ group }) => group), leverGroup, escape, escapeBlur),

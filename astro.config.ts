@@ -3,7 +3,11 @@ import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 import { defineConfig, envField } from "astro/config";
 
+const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export default defineConfig({
+  // Só para os endereços completos dos metadados. A Vercel informa o domínio na hora do build.
+  site: production ? `https://${production}` : "http://localhost:4321",
   integrations: [react()],
   // O adaptador da Vercel não serve o site pronto fora dela. Aqui e no CI quem faz isso é o do Node.
   adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }),

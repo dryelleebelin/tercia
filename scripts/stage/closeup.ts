@@ -42,7 +42,7 @@ scene.environmentIntensity = 0.55;
 scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
 const sun = new DirectionalLight("#ffffff", 2.2);
 sun.position.set(-6, 5, 3);
-const movement = buildMovement(createMaterials());
+const movement = await buildMovement(createMaterials());
 scene.add(sun, movement.train, movement.balance);
 const camera = new PerspectiveCamera(12, innerWidth / innerHeight, 0.1, 50);
 

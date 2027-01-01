@@ -113,8 +113,39 @@ test("se a cena não carregar, a imagem fica", async ({ page }) => {
   await expectStill(page, "abertura", "salmao");
 });
 
+/** Diz à página que há placa de vídeo, ou que quem desenha é o processador. */
+function pretendGpu(page: Page, present: boolean) {
+  return page.addInitScript(
+    (renderer) => {
+      const { getContext } = HTMLCanvasElement.prototype;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
+        return getContext.call(this, type, { alpha: true });
+      } as typeof getContext;
+      const { getParameter } = WebGL2RenderingContext.prototype;
+      WebGL2RenderingContext.prototype.getParameter = function (name) {
+        const unmasked = 0x9246;
+        return name === unmasked || name === this.RENDERER
+          ? renderer
+          : getParameter.call(this, name);
+      };
+    },
+    present ? "Placa de vídeo" : "Google SwiftShader",
+  );
+}
+
+test("sem placa de vídeo, a cena 3D nem é baixada", async ({ page }) => {
+  const requests = sceneRequests(page);
+  await pretendGpu(page, false);
+  await page.goto("/");
+  await expect(story(page)).toHaveAttribute("data-view", "images");
+  await expectStill(page, "abertura", "salmao");
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([]);
+});
+
 test("em aparelho lento, a cena dá lugar às imagens", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await pretendGpu(page, true);
   await page.addInitScript(() => {
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (run) => window.setTimeout(() => request(run), 60);

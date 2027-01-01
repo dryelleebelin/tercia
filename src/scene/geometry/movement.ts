@@ -46,8 +46,9 @@ const BRASS_WHEELS = new Map<GearId, number>([
 ]);
 
 /** Cada eixo com tudo o que gira preso nele, já no ângulo de montagem. */
-export function trainParts(): ArborParts[] {
-  return (Object.keys(ARBORS) as ArborId[]).map((arbor) => {
+/** Um eixo por vez: gerar os dentes de todos de uma só vez travaria a página. */
+export function* trainParts(): Generator<ArborParts> {
+  for (const arbor of Object.keys(ARBORS) as ArborId[]) {
     const brass: BufferGeometry[] = [];
     const steel: BufferGeometry[] = [shaft(arbor)];
     for (const id of (Object.keys(GEARS) as GearId[]).filter((g) => GEARS[g].arbor === arbor)) {
@@ -62,8 +63,8 @@ export function trainParts(): ArborParts[] {
         steel.push(gear(shapeOf(pairs(gearOutline(id))), id));
       }
     }
-    return { arbor, brass: brass.length > 0 ? merge(brass) : undefined, steel: merge(steel) };
-  });
+    yield { arbor, brass: brass.length > 0 ? merge(brass) : undefined, steel: merge(steel) };
+  }
 }
 
 function shaft(arbor: ArborId): BufferGeometry {

@@ -1,53 +1,14 @@
 ---
-import Page from "@/layouts/Page.astro";
+import Message from "@/components/Message.astro";
 ---
 
-<Page
-  title="Página não encontrada, Tércia"
+<Message
+  title="Esta página parou no tempo"
   description="Este endereço não leva a nenhuma página da Tércia."
-  unlisted
 >
-  <main>
-    <h1>Esta página parou no tempo</h1>
-    <p>
-      O endereço pode estar incompleto. Se era o link de uma reserva, ela não existe ou foi digitada
-      com algum erro.
-    </p>
-    <a href="/">Ir para a Tércia</a>
-  </main>
-</Page>
-
-<style>
-  main {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: 22px;
-    min-height: 100svh;
-    padding: 60px clamp(18px, 3.2vw, 40px);
-  }
-
-  h1 {
-    max-width: 8em;
-    font-size: clamp(46px, 9vw, 150px);
-    font-stretch: 78%;
-    font-weight: 600;
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-  }
-
-  p {
-    max-width: 46ch;
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 56px;
-    padding: 0 26px;
-    border-radius: 6px;
-    background: var(--ink);
-    color: var(--dial);
-    font-weight: 600;
-  }
-</style>
+  O endereço pode estar incompleto. Se era o link de uma reserva, ela não existe ou foi digitada com
+  algum erro.
+  <a href="/" slot="action">
+    Ir para a Tércia
+  </a>
+</Message>

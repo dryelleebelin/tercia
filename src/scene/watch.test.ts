@@ -10,8 +10,8 @@ function draws(object: Object3D): number {
   return object.children.reduce((sum, child) => sum + draws(child), own);
 }
 
-describe("desenhos por quadro", () => {
-  const watch = buildWatch(createMaterials());
+describe("desenhos por quadro", async () => {
+  const watch = await buildWatch(createMaterials());
 
   it.each([
     [0.02, 0],
