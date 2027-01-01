@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { colorsAt } from "./pixels";
+import { fixDate } from "./time";
 
 const SALMON = [242, 160, 140] as const;
 
@@ -9,7 +10,7 @@ const MINUTE_HAND_AT_8 = [985, 400] as const;
 
 async function openAt(page: Page, time: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.clock.setFixedTime(new Date(time));
+  await fixDate(page, time);
   await page.goto("/?cena=3d");
   await expect(page.locator("canvas[data-ready]")).toBeVisible({ timeout: 15_000 });
   await nextDrawing(page);
@@ -48,7 +49,7 @@ test("os ponteiros marcam a hora local da pessoa", async ({ page }) => {
   expect(Math.max(...(atEight ?? []))).toBeLessThan(90);
 
   // Com o movimento reduzido, a cena só consulta a hora de novo quando algo muda.
-  await page.clock.setFixedTime(new Date("2026-12-31T10:40:42-03:00"));
+  await fixDate(page, "2026-12-31T10:40:42-03:00");
   await page.setViewportSize({ width: 1280, height: 901 });
   // O redesenho depende do observador de tamanho, que avisa em um quadro seguinte.
   await expect.poll(async () => (await colorsAt(page, [MINUTE_HAND_AT_8]))[0]).toEqual(SALMON);
@@ -70,7 +71,7 @@ test("depois de 10 minutos com a aba escondida, os ponteiros voltam na hora cert
   await setHidden(true);
   // O quadro pedido antes de esconder ainda sai. O navegador de verdade o seguraria.
   await nextDrawing(page);
-  await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
+  await fixDate(page, "2026-12-31T10:08:42-03:00");
   await nextDrawing(page);
   // Escondida, a cena não desenha: o ponteiro continua onde estava.
   expect((await colorsAt(page, [MINUTE_HAND_AT_8]))[0]).toEqual(SALMON);
