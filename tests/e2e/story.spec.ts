@@ -120,11 +120,15 @@ test("com movimento reduzido, começa pausada e troca as poses sem transição",
   await expect(page.getByText("Retome o movimento para acelerar o tempo.")).toBeVisible();
   await expect(page.getByRole("radio", { name: "10×" })).toHaveCount(0);
   const steps = await page.evaluate(async () => {
-    const range = document.documentElement.scrollHeight;
+    const range = document.documentElement.scrollHeight - innerHeight;
     const text = document.querySelector<HTMLElement>('[data-moment="camadas"]');
     const seen = new Set<string>();
     for (let y = 0; y < range; y += 120) {
+      // Com a hora fixa do Playwright, requestAnimationFrame não segue os quadros de verdade. Sem
+      // esperar o aviso, uma máquina lenta rolaria várias vezes antes de a página saber.
+      const scrolled = new Promise((done) => addEventListener("scroll", done, { once: true }));
       scrollTo({ top: y, behavior: "instant" });
+      await scrolled;
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       if (text) seen.add(getComputedStyle(text).opacity);
     }
