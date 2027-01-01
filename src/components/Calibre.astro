@@ -243,6 +243,7 @@ const at = (part: { x: number; y: number }, turn: number) =>
 
   figcaption {
     max-width: 60ch;
+    /* Reserva a legenda mais longa: se ela crescesse, a tabela embaixo sairia de sob o dedo. */
     min-height: 4.4em;
     margin: 20px auto 0;
     text-align: center;
@@ -271,6 +272,18 @@ const at = (part: { x: number; y: number }, turn: number) =>
     h2,
     .text > p {
       margin-bottom: -20px;
+    }
+  }
+
+  @media (width < 480px) {
+    figcaption {
+      min-height: 5.9em;
+    }
+  }
+
+  @media (width < 360px) {
+    figcaption {
+      min-height: 7.3em;
     }
   }
 </style>

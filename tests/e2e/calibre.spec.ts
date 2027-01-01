@@ -68,3 +68,18 @@ test("sem JavaScript, os textos e os dados do calibre continuam na página", asy
   await expect(page.getByRole("button", { name: /movimento/ })).toHaveCount(0);
   await context.close();
 });
+
+test("a tabela não sai do lugar quando a legenda muda", async ({ page }) => {
+  await page.goto("/?cena=imagens");
+  const buttons = page.locator("[data-calibre] [data-row] button");
+  for (const width of [360, 390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const tops = await buttons.evaluateAll((all) =>
+      all.map((button) => {
+        (button as HTMLElement).focus({ preventScroll: true });
+        return Math.round((all[0]?.getBoundingClientRect().top ?? 0) + scrollY);
+      }),
+    );
+    expect(new Set(tops).size, `largura ${width}: ${tops.join(", ")}`).toBe(1);
+  }
+});
