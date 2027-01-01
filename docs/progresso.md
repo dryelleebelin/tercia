@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** etapas 1 a 9 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 10, refinamento.
+**Situação atual:** etapas 1 a 10 prontas nesta máquina. O CI só será conferido quando houver repositório no GitHub. Em andamento: etapa 11. O README vem primeiro; o envio e a publicação esperam o teste da Dryelle.
 
 ## Portão de toda etapa
 
@@ -121,11 +121,22 @@ Medido em 31/12/2026, no PostgreSQL 18 do Docker:
 
 ### 10. Refinamento
 
-- [ ] Todos os estados, acessibilidade, desempenho, imagem de compartilhamento e revisão de textos
-- [ ] Revisão crítica do visual, mostrada com antes e depois
-- [ ] `fix(a11y): ...`
-- [ ] `perf: ...`
-- [ ] `feat: adiciona imagem de compartilhamento`
+- [x] Todos os estados, acessibilidade, desempenho, imagem de compartilhamento e revisão de textos
+- [x] Revisão crítica do visual, com antes e depois em `docs/comparacoes/etapa-10-*.png`
+- [x] `fix(a11y): mantém a região de avisos na página quando vazia`, feito ainda na etapa 9
+- [x] `perf: monta a cena em partes e dispensa o 3D sem placa de vídeo`
+- [x] `perf: oferece imagem de 700 px ao celular`
+- [x] `feat: adiciona imagem de compartilhamento`
+- [x] `feat: cria página de erro do servidor`
+
+Medido em 31/12/2026, nesta máquina, sobre o build:
+
+- Lighthouse de celular, sem placa de vídeo: desempenho 98 e 99 em duas rodadas (antes, 65), acessibilidade, boas práticas e SEO 100. A imagem do relógio aparece em 2,3 s.
+- Com placa de vídeo, a cena em 3D entra no mesmo teste e bloqueia a página: desempenho 68 na medição feita antes da imagem de 700 px. Com o processador 4 vezes mais lento, a maior tarefa seguida é de 0,4 s.
+- 60 quadros por segundo na abertura e com a caixa aberta, em 1280 × 900.
+- A troca de número tinha um defeito real: uma atualização da grade pedida no meio de uma ação chegava depois dela com dados velhos. Corrigido, com teste que força essa ordem.
+- Em tela estreita, a legenda do calibre empurrava a tabela 25 px. Corrigido, com teste em cinco larguras.
+- Playwright: Chromium 97 de 97 no código final. No WebKit (95 testes) e no Firefox (95), a rodada completa teve 2 e 6 falhas. Três no Firefox vieram de o computador ter dormido. As outras foram corrigidas, no código ou no teste. Todas passaram na repetição, junto com os arquivos de história, calibre e imagens.
 
 ### 11. Publicação
 
@@ -140,8 +151,9 @@ Medido em 31/12/2026, no PostgreSQL 18 do Docker:
 ## Depende da Dryelle
 
 - [x] Ok do plano
+- [ ] Testar o site nesta máquina e dar o ok. **Nada vai para o GitHub nem para a Vercel antes disso** (pedido em 31/12/2026)
 - [ ] Repositório vazio no GitHub, no fim da etapa 1
-- [ ] Docker aberto, na etapa 8 (estava fechado em 31/12/2026)
+- [x] Docker aberto, na etapa 8
 - [ ] Banco na Neon e projeto na Vercel, na etapa 11
 - [ ] Teste em um celular simples, na etapa 11
 
@@ -163,7 +175,8 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 
 - **Cor do mostrador:** ele é um recorte transparente no canvas e mostra o fundo da própria página. A igualdade é por construção, e um teste confere o pixel nos três navegadores.
 - **Luz do aço:** testei uma iluminação de estúdio própria e descartei, porque o aço perdia as transições da referência. Ficou o `RoomEnvironment`, como no protótipo.
-- **Avisos no console do Firefox:** dois, ambos de dentro do three 0.188 (níveis do cubo de ambiente e filtro da sombra). São avisos do navegador sobre desempenho, sem efeito na imagem. O teste libera só essas duas mensagens. Conferir na etapa 10 se uma versão nova resolve.
+- **Avisos no console do Firefox:** dois, ambos de dentro do three 0.188 (níveis do cubo de ambiente e filtro da sombra). São avisos do navegador sobre desempenho, sem efeito na imagem. O teste libera só essas duas mensagens. Conferir ao atualizar o three.
+- **Sem placa de vídeo:** quando quem desenha é o processador, a página fica nas imagens e nem baixa a cena. Os testes da cena usam `?cena=3d`.
 - **Tempo para abrir a cena:** cerca de 0,5 s com placa de vídeo e 2,5 s por software, medidos nesta máquina.
 - **Desenhos por quadro:** 19 com a caixa fechada e 44 com ela aberta, já com o mapa de sombra. O protótipo faz 168. O limite de 70 está em `src/scene/watch.test.ts`.
 - **Separação das camadas:** a caixa corre para trás na vista de frente e para a frente na vista de costas. No protótipo ela encobria metade das rodas e o balanço.
@@ -173,7 +186,7 @@ Extra, só se todos os critérios passarem e ela aprovar: tique-taque sincroniza
 - **Desenho do calibre:** além das cinco rodas da tabela, mostra a minutaria e a roda das horas, que movem o ponteiro das horas. A tabela ao lado traz os dados mesmo sem JavaScript.
 - **Dentes:** perfil cicloidal, com cruzamento de contornos testado em 400 instantes por par. O escape e a âncora também têm teste, ao longo de duas batidas.
 - **Firefox do Playwright nesta máquina:** a instalação compartilhada (`ms-playwright/firefox-1589`) não abre. `firefox.exe` e `mozglue.dll` foram alterados em 30/12/2026, fora deste projeto. Uma cópia limpa, em outra pasta apontada por `PLAYWRIGHT_BROWSERS_PATH`, funciona. Para consertar a compartilhada: `npx playwright install --force firefox`.
-- **`npm audit`:** 6 avisos, todos do `svgo` que o Astro 7.5.5 traz. Ele só roda no build, sobre SVGs do próprio projeto. Não há versão corrigida do Astro em 31/12/2026. Conferir de novo na etapa 10.
+- **`npm audit`:** os avisos que restam estão em dependências do Astro (`svgo`) e do adaptador da Vercel. Elas só rodam na instalação e no build, sobre arquivos do projeto. A correção automática voltaria os dois para versões antigas.
 - **Defeitos do protótipo fora da lista da seção 3:** na etapa das camadas, em 1280 px, o título passa sobre o aro e o vidro. E o vidro clareia o mostrador: no Salmão, a página é `242,160,140` e o mostrador sai `242,163,143`. A especificação pede cores exatamente iguais.
 - **Eixo de escape e balanço:** o eixo fica a 0,371 do centro do balanço, cujo raio é 0,5. Ele também não pode atravessar o nível do balanço, além do nível da roda do centro.
 - **Raio da roda de escape:** definido em 0,18, com a âncora a 0,211 do escape e 0,160 do balanço. Os níveis de cada par estão em `src/domain/calibre/calibre.ts`.
