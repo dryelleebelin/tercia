@@ -68,6 +68,8 @@ test("depois de 10 minutos com a aba escondida, os ponteiros voltam na hora cert
       document.dispatchEvent(new Event("visibilitychange"));
     }, hidden);
   await setHidden(true);
+  // O quadro pedido antes de esconder ainda sai. O navegador de verdade o seguraria.
+  await nextDrawing(page);
   await page.clock.setFixedTime(new Date("2026-12-31T10:08:42-03:00"));
   await nextDrawing(page);
   // Escondida, a cena não desenha: o ponteiro continua onde estava.
