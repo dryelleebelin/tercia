@@ -21,7 +21,7 @@ Medido em 31/12/2026 e 01/01/2027, em um notebook com i5-1235U e 8 GB de memóri
 |---|---|---|
 | Lighthouse de celular no endereço público | Sem placa de vídeo: 100 nas quatro notas, em três rodadas seguidas. Com placa, o 3D entra na medição: desempenho 75 e 86, boas práticas 96, acessibilidade e SEO 100 | Provado na versão com imagens. Com o 3D, o desempenho ficou abaixo de 85 em uma das duas rodadas |
 | Imagem em até 2,5 s e 3D sem salto | 1,6 s no Lighthouse de celular, no endereço público. `stills.spec.ts`: a cena entra sem salto | Provado |
-| 60 quadros por segundo em computador e 30 em celular simples | 60 nesta máquina, na abertura e nas camadas. A troca para imagens abaixo de 30 tem teste. Celular real, ainda não | **Falta o celular** |
+| 60 quadros por segundo em computador e 30 em celular simples | 60 nesta máquina, na abertura e nas camadas. A troca para imagens abaixo de 30 tem teste. Em celular real, a Dryelle seguiu o roteiro em 01/01/2027 e a rolagem não engasgou, mas a taxa de quadros não foi medida | Provado no computador. No celular, só pelo uso |
 | Até 70 desenhos por quadro com a caixa aberta | 44, com a sombra. O protótipo faz 168. Limite em `watch.test.ts` | Provado |
 
 ## Visual, responsividade e acessibilidade
@@ -51,7 +51,7 @@ Medido em 31/12/2026 e 01/01/2027, em um notebook com i5-1235U e 8 GB de memóri
 
 ## O que falta
 
-- **Celular simples de verdade:** os 30 quadros por segundo e o toque só foram testados em tela simulada. O [roteiro de 5 minutos](roteiro-celular.md) cobre isso.
+- **Quadros por segundo em celular:** a Dryelle fez o [roteiro de 5 minutos](roteiro-celular.md) em um celular real, em 01/01/2027, e informou que deu tudo certo. O roteiro não mede a taxa de quadros, e o modelo e o navegador não foram anotados.
 - **Desempenho com o 3D no Lighthouse:** a montagem da cena ocupa o processador, que o teste deixa 4 vezes mais lento. A nota variou de 75 a 86.
 - **Leitor de tela:** os avisos existem e o axe não aponta falha, mas ninguém ouviu a página em um leitor de tela.
 
