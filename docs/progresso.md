@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada etapa. Marque um item só depois de rodar a verificação. A especificação está em [especificacao.md](especificacao.md).
 
-**Situação atual:** no ar em https://tercia-three.vercel.app. Falta o teste da Dryelle em um celular real e, depois dele, a marca `v1.0.0`.
+**Situação atual:** no ar em https://tercia-three.vercel.app. O teste em celular real foi feito pela Dryelle em 01/01/2027, sem problema. Versão marcada: `v1.0.0`.
 
 ## Portão de toda etapa
 
@@ -146,7 +146,7 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 - [x] Roteiro de 5 minutos para o teste em celular real, em `docs/roteiro-celular.md`
 - [x] `docs: escreve README com decisões e limites`
 - [x] `chore: prepara versão 1.0.0`
-- [ ] Marca `v1.0.0`, depois do teste em celular
+- [x] Marca `v1.0.0`, depois do teste em celular
 
 ## Depende da Dryelle
 
@@ -155,7 +155,7 @@ Medido em 31/12/2026, nesta máquina, sobre o build:
 - [x] Repositório público no GitHub: https://github.com/dryelleebelin/tercia
 - [x] Docker aberto, na etapa 8
 - [x] Banco na Neon e projeto na Vercel, na etapa 11
-- [ ] Teste em um celular simples, na etapa 11
+- [x] Teste em um celular real, na etapa 11, feito em 01/01/2027. Modelo e navegador não anotados
 
 ## Fora do escopo
 
